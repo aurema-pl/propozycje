@@ -1,0 +1,20 @@
+---
+// Nagłówek sekcji: mały nadtytuł, tytuł i wstęp. Pusty, jeśli sekcja ich nie ma.
+import { sierotki as t } from '../narzedzia.ts';
+
+interface Props {
+  nadtytul?: string;
+  tytul?: string;
+  lead?: string;
+}
+const { nadtytul, tytul, lead } = Astro.props;
+---
+{
+  (nadtytul || tytul || lead) && (
+    <header class="s-glowka">
+      {nadtytul && <p class="nadtytul">{nadtytul}</p>}
+      {tytul && <h2 class="s-tytul">{t(tytul)}</h2>}
+      {lead && <p class="s-lead">{t(lead)}</p>}
+    </header>
+  )
+}

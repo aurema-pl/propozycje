@@ -1,0 +1,297 @@
+---
+// Propozycja 1 „Horyzont”: strona główna.
+// Pomysł: znak Auremy (słońce nad horyzontem i ścieżka światła na wodzie) jako scena pierwszego ekranu,
+// potem spokojny rytm sekcji z księgi znaku: ciepła biel, granat, jedna sekcja ruda, jedna zielona.
+import * as g from '../../tresc/glowna.ts';
+import { REALIZACJE } from '../../tresc/realizacje.ts';
+import Kalkulator from '../../wspolne/Kalkulator.astro';
+import Logotypy from '../../wspolne/Logotypy.astro';
+import Obraz from '../../wspolne/Obraz.astro';
+import Petla from '../../wspolne/Petla.astro';
+import PrzedPo from '../../wspolne/PrzedPo.astro';
+import PrzyciskFilmu from '../../wspolne/PrzyciskFilmu.astro';
+import Woda from '../../wspolne/Woda.astro';
+import { adres, obraz, sierotki as t } from '../../wspolne/narzedzia.ts';
+import Faq from '../../wspolne/sekcje/Faq.astro';
+import Uklad from './Uklad.astro';
+
+const W = 1;
+const a = (href: string) => adres(W, href);
+const realizacja = (id: string) => REALIZACJE.find((r) => r.id === id)!;
+const ZDJECIE_HERO = 'effimat-linia';
+---
+<Uklad tytul={g.meta.tytul} opis={g.meta.opis} pytania={g.faq.pytania} wczytaj={`${obraz(ZDJECIE_HERO).plik}-900.webp`}>
+  <!-- 1. Pierwszy ekran -->
+  <section class="h-hero">
+    <div class="s-w h-hero-w">
+      <div class="h-hero-tresc">
+        <p class="h-haslo">{g.hero.haslo}</p>
+        <h1>{t(g.hero.tytul)}</h1>
+        <p class="h-lead">{t(g.hero.lead)}</p>
+        <div class="przyciski">
+          <a class="przycisk glowny" href={a(g.hero.przyciski[0].href)}>{g.hero.przyciski[0].tekst}</a>
+          <a class="przycisk obrys" href={a(g.hero.przyciski[1].href)}>{g.hero.przyciski[1].tekst}</a>
+        </div>
+      </div>
+      <div class="h-scena">
+        <div class="h-niebo">
+          <div class="h-slonce">
+            <Obraz klucz={ZDJECIE_HERO} pilny sizes="(min-width: 62rem) 30rem, 78vw" />
+          </div>
+        </div>
+        <Woda class="h-woda" />
+      </div>
+    </div>
+    <div class="s-w">
+      <Logotypy class="h-logotypy" />
+    </div>
+  </section>
+
+  <!-- 2. Sytuacja klienta -->
+  <section class="s h-problemy">
+    <div class="s-w">
+      <header class="s-glowka" data-pokaz>
+        <h2 class="s-tytul">{t(g.problemy.tytul)}</h2>
+      </header>
+      <ul class="h-problemy-lista">
+        {
+          g.problemy.elementy.map((p, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <h3>{p.tytul}</h3>
+              <p>{t(p.tekst)}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="h-przedpo" data-pokaz>
+        <PrzedPo etykiety={g.przedPo.etykiety} opisPrzed={g.przedPo.opisPrzed} opisPo={g.przedPo.opisPo} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Oś strony: najpierw proces, potem technologia -->
+  <section class="s ton-ciemny h-metoda" id={g.metoda.id}>
+    <span class="h-metoda-slonce" aria-hidden="true"></span>
+    <div class="s-w">
+      <header class="h-metoda-glowka" data-pokaz>
+        <h2>{t(g.metoda.tytul)}</h2>
+        <p class="s-lead">{t(g.metoda.lead)}</p>
+      </header>
+      <ol class="h-metoda-kroki">
+        {
+          g.metoda.kroki.map((k, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <span class="h-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <Woda class="h-metoda-woda" horyzont={false} />
+  </section>
+
+  <!-- 4. Co zyskujesz dzięki tej kolejności -->
+  <section class="s h-zyski" id={g.zyski.id}>
+    <div class="s-w">
+      <header class="s-glowka" data-pokaz>
+        <h2 class="s-tytul">{t(g.zyski.tytul)}</h2>
+      </header>
+      <div class="h-zyski-uklad" data-zakladki>
+        <div class="h-zyski-zakladki" role="tablist" aria-label={g.zyski.tytul}>
+          {
+            g.zyski.elementy.map((e, i) => (
+              <button type="button" role="tab" id={`zysk-zakladka-${i}`} aria-controls={`zysk-${i}`} aria-selected={i === 0 ? 'true' : 'false'}>
+                <span class="h-nr">{e.nr}</span>
+                <span>{e.zakladka}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="h-zyski-okno">
+          <Petla klucz={g.zyski.film} />
+          <div class="h-zyski-panele">
+            {
+              g.zyski.elementy.map((e, i) => (
+                <div role="tabpanel" id={`zysk-${i}`} aria-labelledby={`zysk-zakladka-${i}`} tabindex="0">
+                  <h3>{t(e.tytul)}</h3>
+                  <p>{t(e.tekst)}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Technologia -->
+  <section class="s h-technologie" id={g.technologie.id}>
+    <div class="s-w">
+      <header class="s-glowka" data-pokaz>
+        <h2 class="s-tytul">{t(g.technologie.tytul)}</h2>
+        <p class="s-lead">{t(g.technologie.lead)}</p>
+      </header>
+      <ul class="h-obszary">
+        {
+          g.technologie.obszary.map((o, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <a class="h-obszar" href={a(o.href)}>
+                <figure class="duoton">
+                  <Obraz klucz={o.obraz} alt="" sizes="(min-width: 62rem) 24vw, (min-width: 40rem) 48vw, 100vw" />
+                </figure>
+                <div class="h-obszar-tresc">
+                  <h3>{o.nazwa}</h3>
+                  <p>{t(o.tekst)}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="h-technologie-stopka" data-pokaz>
+        {g.technologie.stopka}
+        <a class="link" href={a(g.technologie.link.href)}>{g.technologie.link.tekst}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6. Efekt: jedyna sekcja w pełnym rudym -->
+  <section class="s h-efekt">
+    <div class="s-w h-efekt-w">
+      <div class="h-efekt-tresc">
+        <header data-pokaz>
+          <h2>{t(g.efekt.tytul)}</h2>
+          <p class="h-efekt-lead">{t(g.efekt.lead)}</p>
+        </header>
+        <ul class="h-efekt-lista">
+          {
+            g.efekt.elementy.map((e, i) => (
+              <li data-pokaz style={`--i:${i}`}>
+                <h3>{t(e.tytul)}</h3>
+                <p>{t(e.tekst)}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <figure class="h-efekt-zdjecie" data-pokaz>
+        <Obraz klucz={g.efekt.obraz} />
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7. Kalkulator -->
+  <section class="s h-kalkulator" id={g.kalkulator.id}>
+    <div class="s-w">
+      <header class="s-glowka" data-pokaz>
+        <p class="nadtytul">{g.kalkulator.nadtytul}</p>
+        <h2 class="s-tytul">{t(g.kalkulator.tytul)}</h2>
+      </header>
+      <Kalkulator w={W}>
+        <div slot="ozdoba" class="h-kalk-scena" aria-hidden="true">
+          <span class="h-kalk-slonce"></span>
+          <Woda class="h-kalk-woda" />
+        </div>
+      </Kalkulator>
+    </div>
+  </section>
+
+  <!-- 8. Realizacje -->
+  <section class="s ton-ciemny h-realizacje" id={g.realizacje.id}>
+    <div class="s-w">
+      <header class="s-glowka" data-pokaz>
+        <p class="nadtytul">{g.realizacje.nadtytul}</p>
+        <h2 class="s-tytul">{t(g.realizacje.tytul)}</h2>
+        <p class="s-lead">{t(g.realizacje.lead)}</p>
+      </header>
+      <ul class="h-realizacje-lista">
+        {
+          g.realizacje.elementy.map((e, i) => {
+            const r = realizacja(e.id);
+            return (
+              <li data-pokaz style={`--i:${i}`}>
+                <figure>
+                  {r.obraz && <Obraz klucz={r.obraz} sizes="(min-width: 62rem) 32vw, 100vw" />}
+                  {r.film && <PrzyciskFilmu klucz={r.film} o={r.nazwa} />}
+                </figure>
+                <p class="nadtytul">{e.meta}</p>
+                <p class="h-realizacja-liczba">{e.wartosc}</p>
+                <p class="h-realizacja-opis">{t(e.opis)}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <a class="przycisk obrys h-realizacje-link" href={a(g.realizacje.link.href)}>{g.realizacje.link.tekst}</a>
+    </div>
+  </section>
+
+  <!-- 9. Dla kogo ma sens: jedyna sekcja zielona -->
+  <section class="s h-pasuje">
+    <div class="s-w">
+      <div class="listy listy-2">
+        <div class="lista lista-tak" data-pokaz>
+          <h2 class="lista-tytul">{g.pasuje.tak.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.tak.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+        <div class="lista lista-nie" data-pokaz style="--i:1">
+          <h2 class="lista-tytul">{g.pasuje.nie.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.nie.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="h-trzy" data-pokaz>
+        <p class="h-trzy-wstep">{t(g.trzyLiczby.wstep)}</p>
+        <ol class="h-trzy-lista">
+          {g.trzyLiczby.punkty.map((p) => <li>{t(p)}</li>)}
+        </ol>
+        <p class="h-trzy-stopka">{t(g.trzyLiczby.stopka)}</p>
+        <a class="przycisk glowny" href={a(g.trzyLiczby.przycisk.href)}>{g.trzyLiczby.przycisk.tekst}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Pięć kroków -->
+  <section class="s s-kroki h-kroki" id={g.kroki.id}>
+    <div class="s-w">
+      <header class="s-glowka" data-pokaz>
+        <h2 class="s-tytul">{t(g.kroki.tytul)}</h2>
+      </header>
+      <ol class="kroki kroki-5">
+        {
+          g.kroki.kroki.map((k, i) => (
+            <li class="krok" data-pokaz style={`--i:${i}`}>
+              <span class="krok-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div class="krok-tresc">
+                <h3 class="krok-tytul">{t(k.tytul)}</h3>
+                <p>{t(k.tekst)}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="s-stopka">{t(g.kroki.stopka)}</p>
+    </div>
+  </section>
+
+  <!-- 11. Pytania -->
+  <Faq s={{ typ: 'faq', ...g.faq }} w={W} />
+
+  <!-- 12. Zamknięcie: wschód słońca -->
+  <section class="s ton-ciemny h-final" id={g.finalCta.id}>
+    <div class="s-w">
+      <h2 data-pokaz>{t(g.finalCta.tytul)}</h2>
+      <p data-pokaz style="--i:1">{t(g.finalCta.tekst)}</p>
+      <a class="przycisk glowny duzy" data-pokaz style="--i:2" href={a(g.finalCta.przycisk.href)}>{g.finalCta.przycisk.tekst}</a>
+    </div>
+    <div class="h-final-scena" aria-hidden="true">
+      <span class="h-final-slonce"></span>
+      <Woda class="h-final-woda" />
+    </div>
+  </section>
+</Uklad>

@@ -1,0 +1,45 @@
+---
+// Kalkulator potencjału automatyzacji. Liczy public/wspolne/wspolne.js (ta sama punktacja co na obecnej stronie).
+// Wygląd nadaje arkusz propozycji; tu jest tylko struktura.
+import { kalkulator as k } from '../tresc/glowna.ts';
+import { adres } from './narzedzia.ts';
+
+interface Props {
+  w: number;
+}
+const { w } = Astro.props;
+---
+<div class="kalk" data-kalkulator>
+  <form class="kalk-form" novalidate aria-label={k.opisFormularza}>
+    <h3 class="kalk-tytul">{k.tytulFormularza}</h3>
+    <div class="kalk-pola">
+      {
+        k.pola.map((p) => (
+          <div class="pole">
+            <label for={`kalk-${p.klucz}`}>{p.etykieta}</label>
+            <input id={`kalk-${p.klucz}`} name={p.klucz} data-pole={p.klucz} type="text" inputmode="decimal" autocomplete="off" placeholder={p.przyklad} aria-describedby={`kalk-${p.klucz}-opis`} />
+            <p class="pole-opis" id={`kalk-${p.klucz}-opis`}>{p.podpowiedz}</p>
+          </div>
+        ))
+      }
+      <div class="pole" data-antresola hidden>
+        <label for="kalk-antresola">{k.antresola.etykieta}</label>
+        <select id="kalk-antresola" name="antresola" data-pole="antresola" aria-describedby="kalk-antresola-opis">
+          {k.antresola.opcje.map((o) => <option value={o.toLowerCase()}>{o}</option>)}
+        </select>
+        <p class="pole-opis" id="kalk-antresola-opis">{k.antresola.podpowiedz}</p>
+      </div>
+    </div>
+    <div class="kalk-akcja">
+      <button class="przycisk glowny" type="submit">{k.przycisk}</button>
+      <p class="kalk-dopisek">{k.dopisek}</p>
+    </div>
+  </form>
+  <div class="kalk-wynik" data-kalk-wynik aria-live="polite">
+    <slot name="ozdoba" />
+    <h3 class="kalk-wynik-tytul" data-kalk-tytul>{k.wynik.tytul}</h3>
+    <p class="kalk-wynik-tekst" data-kalk-tekst>{k.wynik.tekst}</p>
+    <p class="kalk-wynik-meta" data-kalk-meta hidden></p>
+    <a class="przycisk glowny" data-kalk-cta hidden href={adres(w, k.wynik.przycisk.href)}>{k.wynik.przycisk.tekst}</a>
+  </div>
+</div>

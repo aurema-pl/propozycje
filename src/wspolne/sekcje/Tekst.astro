@@ -1,0 +1,76 @@
+---
+import type { Tekst } from '../../tresc/typy.ts';
+import Obraz from '../Obraz.astro';
+import Petla from '../Petla.astro';
+import { adres, sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Tekst;
+  w: number;
+}
+const { s, w } = Astro.props;
+const obrazy = [...(s.obraz ? [s.obraz] : []), ...(s.obrazy ?? [])];
+const zMediami = obrazy.length > 0 || Boolean(s.film);
+---
+<section class:list={['s', 's-tekst', zMediami && 's-dwie', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <div class="s-tresc">
+      <Glowka nadtytul={s.nadtytul} tytul={s.tytul} />
+      {s.akapity?.map((a) => <p class="tekst-akapit">{t(a)}</p>)}
+      {
+        s.punkty && (
+          <ul class="punkty">
+            {s.punkty.map((p) => (
+              <li>{t(p)}</li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        s.ramki && (
+          <ul class="ramki">
+            {s.ramki.map((r) => (
+              <li class="ramka">
+                <h3>{t(r.tytul)}</h3>
+                <p>{t(r.tekst)}</p>
+                {r.link && (
+                  <a class="link" href={adres(w, r.link.href)}>
+                    {r.link.tekst}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        s.przyciski && (
+          <div class="przyciski">
+            {s.przyciski.map((p, i) => (
+              <a class:list={['przycisk', i === 0 ? 'glowny' : 'obrys']} href={adres(w, p.href)}>
+                {p.tekst}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+    {
+      zMediami && (
+        <div class:list={['s-media', 'tekst-media', `tekst-media-${obrazy.length + (s.film ? 1 : 0)}`]}>
+          {s.film && (
+            <figure>
+              <Petla klucz={s.film} />
+            </figure>
+          )}
+          {obrazy.map((o) => (
+            <figure>
+              <Obraz klucz={o} />
+            </figure>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,56 @@
+---
+import type { Faq } from '../../tresc/typy.ts';
+import { adres, sierotki as t } from '../narzedzia.ts';
+
+interface Props {
+  s: Faq;
+  w: number;
+  /** Poziom nagłówka tytułu sekcji (domyślnie 2). */
+  ukryjTytul?: boolean;
+}
+const { s, w, ukryjTytul = false } = Astro.props;
+---
+<section class:list={['s', 's-faq', s.bok && 's-dwie', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <div class="s-tresc">
+      <header class:list={['s-glowka', ukryjTytul && 'vh']}>
+        <h2 class="s-tytul">{t(s.tytul)}</h2>
+      </header>
+      <div class="faq">
+        {
+          s.pytania.map((p) => (
+            <details class="faq-pytanie">
+              <summary>
+                <h3>{t(p.pytanie)}</h3>
+                <span class="faq-znak" aria-hidden="true" />
+              </summary>
+              <p>{t(p.odpowiedz)}</p>
+            </details>
+          ))
+        }
+      </div>
+      {
+        s.link && (
+          <a class="link" href={adres(w, s.link.href)}>
+            {s.link.tekst}
+          </a>
+        )
+      }
+    </div>
+    {
+      s.bok && (
+        <aside class="faq-bok">
+          <h3>{t(s.bok.tytul)}</h3>
+          <p>{t(s.bok.tekst)}</p>
+          <div class="przyciski">
+            {s.bok.przyciski.map((p, i) => (
+              <a class:list={['przycisk', i === 0 ? 'glowny' : 'obrys']} href={adres(w, p.href)}>
+                {p.tekst}
+              </a>
+            ))}
+          </div>
+        </aside>
+      )
+    }
+  </div>
+</section>

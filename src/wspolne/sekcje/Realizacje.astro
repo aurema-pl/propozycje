@@ -1,0 +1,80 @@
+---
+import { REALIZACJE } from '../../tresc/realizacje.ts';
+import type { Realizacje } from '../../tresc/typy.ts';
+import Obraz from '../Obraz.astro';
+import PrzyciskFilmu from '../PrzyciskFilmu.astro';
+import { adres, sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Realizacje;
+  w: number;
+}
+const { s, w } = Astro.props;
+const pozycje = s.elementy.map((e) => {
+  const r = REALIZACJE.find((x) => x.id === e.id);
+  if (!r) throw new Error(`Nie ma realizacji „${e.id}” w src/tresc/realizacje.ts`);
+  return { e, r };
+});
+---
+<section class:list={['s', 's-realizacje', `s-realizacje-${s.tryb}`, s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <Glowka nadtytul={s.nadtytul} tytul={s.tytul} lead={s.lead} />
+    {
+      s.tryb === 'pelne' ? (
+        <div class="realizacje">
+          {pozycje.map(({ e, r }) => (
+            <article class:list={['realizacja', r.obraz ? 'ma-obraz' : 'bez-obrazu']} id={r.id}>
+              {r.obraz && (
+                <figure class="realizacja-media">
+                  <Obraz klucz={r.obraz} />
+                  {r.film && <PrzyciskFilmu klucz={r.film} o={r.nazwa} />}
+                </figure>
+              )}
+              <div class="realizacja-tresc">
+                <p class="nadtytul">{e.meta ?? r.meta}</p>
+                <h2 class="realizacja-nazwa">{r.nazwa}</h2>
+                <p class="realizacja-konfiguracja">{t(r.konfiguracja)}</p>
+                <p class="realizacja-opis">{t(r.opis)}</p>
+              </div>
+              <ul class="liczby realizacja-liczby">
+                {r.liczby.map((l) => (
+                  <li class="liczba">
+                    <strong class="liczba-wartosc">{l.wartosc}</strong>
+                    <span class="liczba-opis">{t(l.opis)}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <ul class="realizacje-skrot">
+          {pozycje.map(({ e, r }) => (
+            <li class:list={['realizacja-kafel', r.obraz && 'ma-obraz']}>
+              {r.obraz && (
+                <figure class="realizacja-media">
+                  <Obraz klucz={r.obraz} sizes="(min-width: 62rem) 25vw, 60vw" />
+                </figure>
+              )}
+              <p class="nadtytul">{e.meta ?? r.meta}</p>
+              <h3 class="realizacja-nazwa">
+                <a href={adres(w, `/realizacje/#${r.id}`)}>{r.nazwa}</a>
+              </h3>
+              {e.wartosc && <strong class="liczba-wartosc">{e.wartosc}</strong>}
+              {e.opis && <span class="liczba-opis">{t(e.opis)}</span>}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {s.dopisek && <p class="s-stopka">{t(s.dopisek)}</p>}
+    {
+      s.link && (
+        <a class="link" href={adres(w, s.link.href)}>
+          {s.link.tekst}
+        </a>
+      )
+    }
+  </div>
+</section>

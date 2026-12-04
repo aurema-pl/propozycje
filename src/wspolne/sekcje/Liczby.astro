@@ -1,0 +1,31 @@
+---
+import type { Liczby } from '../../tresc/typy.ts';
+import { adres, sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Liczby;
+  w: number;
+}
+const { s, w } = Astro.props;
+---
+<section class:list={['s', 's-liczby', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <Glowka nadtytul={s.nadtytul} tytul={s.tytul} lead={s.lead} />
+    <ul class:list={['liczby', `liczby-${s.elementy.length}`]}>
+      {
+        s.elementy.map((e) => (
+          <li class="liczba">
+            <strong class="liczba-wartosc">{e.wartosc}</strong>
+            <span class="liczba-opis">{t(e.opis)}</span>
+            {e.link && (
+              <a class="link" href={adres(w, e.link.href)}>
+                {e.link.tekst}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

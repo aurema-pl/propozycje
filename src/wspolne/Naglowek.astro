@@ -1,0 +1,51 @@
+---
+// Nagłówek z menu. Wspólna struktura; wygląd nadaje arkusz propozycji. Menu na telefonie otwiera wspolne.js.
+import { MENU, MENU_PRZYCISK } from '../tresc/firma.ts';
+import { adres, aktywny, plik } from './narzedzia.ts';
+
+interface Props {
+  w: number;
+  slug?: string;
+  /** Plik logo z public/marka, np. 'logo-kolor.svg' albo 'logo-na-granacie.svg'. */
+  logo?: string;
+  class?: string;
+}
+const { w, slug = '', logo = 'logo-kolor.svg', class: klasa } = Astro.props;
+---
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+<header class:list={['naglowek', klasa]} data-naglowek>
+  <div class="naglowek-w">
+    <a class="logo" href={adres(w, '/')} aria-label="Aurema, strona główna">
+      <img src={plik(`marka/${logo}`)} width="162" height="30" alt="Aurema" />
+    </a>
+    <button class="menu-przelacznik" type="button" aria-expanded="false" aria-controls="menu" data-menu-przelacznik>
+      <span class="vh">Menu</span>
+      <span class="menu-ikona" aria-hidden="true"></span>
+    </button>
+    <nav class="menu" id="menu" aria-label="Główne menu" data-menu>
+      <ul class="menu-lista">
+        {
+          MENU.map((p) => (
+            <li class:list={[p.podmenu && 'ma-podmenu', aktywny(slug, p.href) && 'aktywny']}>
+              <a href={adres(w, p.href)} aria-current={slug === p.href.replace(/^\/|\/$/g, '') ? 'page' : undefined}>
+                {p.tekst}
+              </a>
+              {p.podmenu && (
+                <ul class="podmenu">
+                  {p.podmenu.map((q) => (
+                    <li>
+                      <a href={adres(w, q.href)} aria-current={slug === q.href.replace(/^\/|\/$/g, '') ? 'page' : undefined}>
+                        {q.tekst}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <a class="przycisk glowny maly menu-cta" href={adres(w, MENU_PRZYCISK.href)}>{MENU_PRZYCISK.tekst}</a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,64 @@
+---
+import type { Kroki } from '../../tresc/typy.ts';
+import Obraz from '../Obraz.astro';
+import Petla from '../Petla.astro';
+import { adres, sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Kroki;
+  w: number;
+}
+const { s, w } = Astro.props;
+const zBoku = Boolean(s.obraz || s.film);
+---
+<section class:list={['s', 's-kroki', zBoku && 's-dwie', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <div class="s-tresc">
+      <Glowka nadtytul={s.nadtytul} tytul={s.tytul} lead={s.lead} />
+      <ol class:list={['kroki', `kroki-${s.kroki.length}`]}>
+        {
+          s.kroki.map((k, i) => (
+            <li class="krok">
+              <span class="krok-nr" aria-hidden="true">
+                {k.nr ?? String(i + 1).padStart(2, '0')}
+              </span>
+              <div class="krok-tresc">
+                {k.tytul && <h3 class="krok-tytul">{t(k.tytul)}</h3>}
+                <p>{t(k.tekst)}</p>
+                {k.dopisek && <p class="krok-dopisek">{t(k.dopisek)}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      {s.stopka && <p class="s-stopka">{t(s.stopka)}</p>}
+      {
+        s.link && (
+          <a class="link" href={adres(w, s.link.href)}>
+            {s.link.tekst}
+          </a>
+        )
+      }
+    </div>
+    {
+      zBoku && (
+        <figure class="s-media">
+          {s.film ? <Petla klucz={s.film} /> : <Obraz klucz={s.obraz!} />}
+          {s.podpisMedia && <figcaption>{t(s.podpisMedia)}</figcaption>}
+        </figure>
+      )
+    }
+    {
+      s.galeria && (
+        <ul class="galeria">
+          {s.galeria.map((g) => (
+            <li>
+              <Obraz klucz={g} sizes="(min-width: 62rem) 30vw, 100vw" />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>

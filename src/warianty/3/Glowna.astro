@@ -1,0 +1,360 @@
+---
+// Propozycja 3 „Przepływ”: strona główna.
+// Pomysł: jedna linia prowadzi przez całą stronę, tak jak towar płynie przez dobrze ułożony magazyn.
+// Zaczyna się od dużego słońca przy tytule, a kończy na horyzoncie nad wodą. Każda sekcja to stacja z numerem.
+// Małe słońce jedzie po linii razem z czytelnikiem (public/w3/skrypt.js ustawia zmienną --postep od 0 do 1).
+import * as g from '../../tresc/glowna.ts';
+import { REALIZACJE } from '../../tresc/realizacje.ts';
+import Kalkulator from '../../wspolne/Kalkulator.astro';
+import Logotypy from '../../wspolne/Logotypy.astro';
+import Obraz from '../../wspolne/Obraz.astro';
+import Petla from '../../wspolne/Petla.astro';
+import PrzedPo from '../../wspolne/PrzedPo.astro';
+import PrzyciskFilmu from '../../wspolne/PrzyciskFilmu.astro';
+import { FILMY } from '../../tresc/media.ts';
+import { adres, sierotki as t } from '../../wspolne/narzedzia.ts';
+import Szyna from './Szyna.astro';
+import Uklad from './Uklad.astro';
+import Zamkniecie from './Zamkniecie.astro';
+
+const W = 3;
+const a = (href: string) => adres(W, href);
+const realizacja = (id: string) => REALIZACJE.find((r) => r.id === id)!;
+const nr = (n: number) => String(n).padStart(2, '0');
+// Pierwszy ekran: pojemnik jadący przenośnikiem w głąb hali. Plakat filmu to obraz pierwszego ekranu.
+const FILM_HERO = 'petla-przenosnik';
+const plakatHero = FILMY[FILM_HERO].plakat;
+---
+<Uklad tytul={g.meta.tytul} opis={g.meta.opis} pytania={g.faq.pytania} wczytaj={plakatHero}>
+  <div class="g3-trasa" data-trasa>
+    <!-- Linia przez całą stronę: przejechany odcinek jest rudy, po nim jedzie słońce -->
+    <div class="g3-tor" aria-hidden="true" data-tor>
+      <span class="g3-tor-postep"></span>
+      <span class="g3-tor-slonce"></span>
+    </div>
+
+    <!-- Start trasy: pierwszy ekran -->
+    <section class="g3-odc g3-hero">
+      <div class="g3-szyna" aria-hidden="true"><span class="g3-slonce-duze"></span></div>
+      <div class="g3-w g3-hero-w">
+        <p class="g3-haslo">{g.hero.haslo}</p>
+        <h1>{t(g.hero.tytul)}</h1>
+        <div class="g3-hero-dol">
+          <div class="g3-hero-tekst">
+            <p class="g3-hero-lead">{t(g.hero.lead)}</p>
+            <div class="przyciski">
+              <a class="przycisk glowny" href={a(g.hero.przyciski[0].href)}>{g.hero.przyciski[0].tekst}</a>
+              <a class="przycisk obrys" href={a(g.hero.przyciski[1].href)}>{g.hero.przyciski[1].tekst}</a>
+            </div>
+          </div>
+          <figure class="g3-hero-film">
+            <Petla klucz={FILM_HERO} />
+          </figure>
+        </div>
+        <Logotypy class="g3-logotypy" />
+      </div>
+    </section>
+
+    <!-- 01: sytuacja klienta, cztery przystanki odchodzące od linii -->
+    <section class="g3-odc g3-problemy" data-stacja>
+      <Szyna nr={nr(1)} />
+      <div class="g3-w">
+        <header class="g3-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(1)}</span>
+          <h2 class="g3-tytul">{t(g.problemy.tytul)}</h2>
+        </header>
+        <ul class="g3-przystanki">
+          {
+            g.problemy.elementy.map((p, i) => (
+              <li class="g3-galaz" data-pokaz style={`--i:${i}`}>
+                <h3>{p.tytul}</h3>
+                <p>{t(p.tekst)}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="g3-przedpo" data-pokaz>
+          <PrzedPo etykiety={g.przedPo.etykiety} opisPrzed={g.przedPo.opisPrzed} opisPo={g.przedPo.opisPo} />
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: oś strony. Linia skręca w poziom i prowadzi przez trzy kroki metody -->
+    <section class="g3-odc g3-ton-granat ton-ciemny g3-metoda" id={g.metoda.id} data-stacja>
+      <Szyna nr={nr(2)} />
+      <div class="g3-w">
+        <header class="g3-metoda-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(2)}</span>
+          <h2>{t(g.metoda.tytul)}</h2>
+          <p class="g3-metoda-lead">{t(g.metoda.lead)}</p>
+        </header>
+        <ol class="g3-metoda-kroki" data-pokaz>
+          {
+            g.metoda.kroki.map((k, i) => (
+              <li style={`--i:${i}`}>
+                <span class="g3-metoda-stacja" aria-hidden="true"></span>
+                <span class="g3-metoda-nr" aria-hidden="true">{nr(i + 1)}</span>
+                <h3>{t(k.tytul)}</h3>
+                <p>{t(k.tekst)}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- 03: co zyskujesz, trzy kolejne przystanki i film -->
+    <section class="g3-odc g3-zyski" id={g.zyski.id} data-stacja>
+      <Szyna nr={nr(3)} />
+      <div class="g3-w">
+        <header class="g3-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(3)}</span>
+          <h2 class="g3-tytul">{t(g.zyski.tytul)}</h2>
+        </header>
+        <div class="g3-zyski-uklad">
+          <ol class="g3-zyski-lista">
+            {
+              g.zyski.elementy.map((e, i) => (
+                <li class="g3-galaz g3-zysk" data-pokaz style={`--i:${i}`}>
+                  <span class="g3-zysk-nr">{e.nr}</span>
+                  <div class="g3-zysk-tresc">
+                    <p class="g3-zysk-zakladka">{t(e.zakladka)}</p>
+                    <h3>{t(e.tytul)}</h3>
+                    <p>{t(e.tekst)}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+          <figure class="g3-zyski-film" data-pokaz>
+            <Petla klucz={g.zyski.film} />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: technologia jako cztery odcinki jednego przepływu -->
+    <section class="g3-odc g3-ton-biel g3-technologie" id={g.technologie.id} data-stacja>
+      <Szyna nr={nr(4)} />
+      <div class="g3-w">
+        <header class="g3-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(4)}</span>
+          <h2 class="g3-tytul">{t(g.technologie.tytul)}</h2>
+          <p class="g3-lead">{t(g.technologie.lead)}</p>
+        </header>
+        <ol class="g3-obszary">
+          {
+            g.technologie.obszary.map((o, i) => (
+              <li data-pokaz style={`--i:${i}`}>
+                <a class="g3-obszar" href={a(o.href)}>
+                  <figure>
+                    <span class="g3-kadr">
+                      <Obraz klucz={o.obraz} alt="" sizes="(min-width: 62rem) 22vw, 40vw" />
+                    </span>
+                  </figure>
+                  <div class="g3-obszar-tresc">
+                    <h3>{o.nazwa}</h3>
+                    <p>{t(o.tekst)}</p>
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="g3-technologie-stopka" data-pokaz>
+          <span>{g.technologie.stopka}</span>
+          <a class="link" href={a(g.technologie.link.href)}>{g.technologie.link.tekst}</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- 05: efekt, jedyna sekcja w pełnym rudym -->
+    <section class="g3-odc g3-ton-rudy g3-efekt" data-stacja>
+      <Szyna nr={nr(5)} />
+      <div class="g3-w">
+        <header class="g3-efekt-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(5)}</span>
+          <h2>{t(g.efekt.tytul)}</h2>
+          <p class="g3-efekt-lead">{t(g.efekt.lead)}</p>
+        </header>
+        <div class="g3-efekt-uklad">
+          <figure class="g3-efekt-zdjecie" data-pokaz>
+            <Obraz klucz={g.efekt.obraz} sizes="(min-width: 62rem) 46vw, 100vw" />
+          </figure>
+          <ul class="g3-efekt-lista" data-pokaz style="--i:1">
+            {
+              g.efekt.elementy.map((e) => (
+                <li>
+                  <h3>{t(e.tytul)}</h3>
+                  <p>{t(e.tekst)}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06: kalkulator jako punkt pomiarowy na linii -->
+    <section class="g3-odc g3-kalkulator" id={g.kalkulator.id} data-stacja>
+      <Szyna nr={nr(6)} pomiar />
+      <div class="g3-w">
+        <header class="g3-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(6)}</span>
+          <p class="nadtytul">{g.kalkulator.nadtytul}</p>
+          <h2 class="g3-tytul">{t(g.kalkulator.tytul)}</h2>
+        </header>
+        <div data-pokaz>
+          <Kalkulator w={W}>
+            <div slot="ozdoba" class="g3-kalk-skala" aria-hidden="true">
+              <span class="g3-kalk-linia"></span>
+              <span class="g3-kalk-przejechane"></span>
+              <span class="g3-kalk-kreska" style="--x:0%"></span>
+              <span class="g3-kalk-kreska" style="--x:50%"></span>
+              <span class="g3-kalk-kreska" style="--x:100%"></span>
+              <span class="g3-kalk-slonce"></span>
+            </div>
+          </Kalkulator>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07: realizacje, trzy przystanki z liczbami -->
+    <section class="g3-odc g3-ton-granat ton-ciemny g3-realizacje" id={g.realizacje.id} data-stacja>
+      <Szyna nr={nr(7)} />
+      <div class="g3-w">
+        <header class="g3-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(7)}</span>
+          <p class="nadtytul">{g.realizacje.nadtytul}</p>
+          <h2 class="g3-tytul">{t(g.realizacje.tytul)}</h2>
+          <p class="g3-lead">{t(g.realizacje.lead)}</p>
+        </header>
+        <ul class="g3-realizacje-lista">
+          {
+            g.realizacje.elementy.map((e, i) => {
+              const r = realizacja(e.id);
+              return (
+                <li class="g3-galaz g3-realizacja" data-pokaz>
+                  <figure>
+                    {r.obraz && <Obraz klucz={r.obraz} sizes="(min-width: 62rem) 40vw, 100vw" />}
+                    {r.film && <PrzyciskFilmu klucz={r.film} o={r.nazwa} />}
+                  </figure>
+                  <div class="g3-realizacja-tresc">
+                    <p class="nadtytul">{e.meta}</p>
+                    <p class="g3-realizacja-liczba">{t(e.wartosc)}</p>
+                    <p class="g3-realizacja-opis">{t(e.opis)}</p>
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <a class="przycisk obrys g3-realizacje-link" href={a(g.realizacje.link.href)}>{g.realizacje.link.tekst}</a>
+      </div>
+    </section>
+
+    <!-- 08: dla kogo ma sens. Linia rozwidla się na dwie gałęzie: zieloną i szarą -->
+    <section class="g3-odc g3-ton-zielony g3-pasuje" data-stacja>
+      <Szyna nr={nr(8)} />
+      <div class="g3-w">
+        <span class="g3-nr-m" aria-hidden="true">{nr(8)}</span>
+        <div class="g3-widelki" aria-hidden="true"></div>
+        <div class="g3-listy">
+          <div class="g3-lista lista lista-tak" data-pokaz>
+            <h2 class="g3-lista-tytul">{g.pasuje.tak.tytul}</h2>
+            <ul class="punkty">
+              {g.pasuje.tak.punkty.map((p) => <li>{t(p)}</li>)}
+            </ul>
+          </div>
+          <div class="g3-lista lista lista-nie" data-pokaz style="--i:1">
+            <h2 class="g3-lista-tytul">{g.pasuje.nie.tytul}</h2>
+            <ul class="punkty">
+              {g.pasuje.nie.punkty.map((p) => <li>{t(p)}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="g3-galaz g3-trzy" data-pokaz>
+          <p class="g3-trzy-wstep">{t(g.trzyLiczby.wstep)}</p>
+          <ol class="g3-trzy-lista">
+            {g.trzyLiczby.punkty.map((p) => <li>{t(p)}</li>)}
+          </ol>
+          <div class="g3-trzy-dol">
+            <p class="g3-trzy-stopka">{t(g.trzyLiczby.stopka)}</p>
+            <a class="przycisk glowny" href={a(g.trzyLiczby.przycisk.href)}>{g.trzyLiczby.przycisk.tekst}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09: pięć kroków na poziomej linii, słońce na pierwszym -->
+    <section class="g3-odc g3-ton-biel g3-kroki" id={g.kroki.id} data-stacja>
+      <Szyna nr={nr(9)} />
+      <div class="g3-w">
+        <header class="g3-glowka" data-pokaz>
+          <span class="g3-nr-m" aria-hidden="true">{nr(9)}</span>
+          <h2 class="g3-tytul">{t(g.kroki.tytul)}</h2>
+        </header>
+        <figure class="g3-pas" data-pokaz>
+          <Petla klucz="petla-pojemniki" />
+        </figure>
+        <ol class="g3-kroki-lista" data-pokaz>
+          {
+            g.kroki.kroki.map((k, i) => (
+              <li style={`--i:${i}`}>
+                <span class="g3-krok-stacja" aria-hidden="true"></span>
+                <span class="g3-krok-nr" aria-hidden="true">{nr(i + 1)}</span>
+                <h3>{t(k.tytul)}</h3>
+                <p>{t(k.tekst)}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="g3-stopka">{t(g.kroki.stopka)}</p>
+      </div>
+    </section>
+
+    <!-- 10: pytania z ramką boczną -->
+    <section class="g3-odc g3-faq" id={g.faq.id} data-stacja>
+      <Szyna nr={nr(10)} />
+      <div class="g3-w g3-faq-uklad">
+        <div class="g3-faq-tresc">
+          <header class="g3-glowka" data-pokaz>
+            <span class="g3-nr-m" aria-hidden="true">{nr(10)}</span>
+            <h2 class="g3-tytul">{t(g.faq.tytul)}</h2>
+          </header>
+          <div class="faq" data-pokaz>
+            {
+              g.faq.pytania.map((p) => (
+                <details class="faq-pytanie">
+                  <summary>
+                    <h3>{t(p.pytanie)}</h3>
+                    <span class="faq-znak" aria-hidden="true" />
+                  </summary>
+                  <p>{t(p.odpowiedz)}</p>
+                </details>
+              ))
+            }
+          </div>
+          <a class="link g3-faq-link" href={a(g.faq.link.href)}>{g.faq.link.tekst}</a>
+        </div>
+        <aside class="faq-bok g3-faq-bok" data-pokaz>
+          <span class="g3-faq-bok-slonce" aria-hidden="true"></span>
+          <h3>{t(g.faq.bok.tytul)}</h3>
+          <p>{t(g.faq.bok.tekst)}</p>
+          <div class="przyciski">
+            {
+              g.faq.bok.przyciski.map((p, i) => (
+                <a class:list={['przycisk', i === 0 ? 'glowny' : 'obrys']} href={a(p.href)}>
+                  {p.tekst}
+                </a>
+              ))
+            }
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 11: koniec trasy, linia dochodzi do horyzontu -->
+    <Zamkniecie w={W} class="g3-odc g3-final" tytul={g.finalCta.tytul} tekst={g.finalCta.tekst} przycisk={g.finalCta.przycisk} id={g.finalCta.id} nr={nr(11)} />
+  </div>
+</Uklad>

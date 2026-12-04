@@ -1,0 +1,68 @@
+---
+import type { Tabela } from '../../tresc/typy.ts';
+import { sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Tabela;
+  w: number;
+}
+const { s } = Astro.props;
+// Rzuty urządzeń rysujemy w jednej skali: 1 jednostka rysunku = 50 mm.
+const SKALA = 50;
+const najwiekszy = Math.max(1, ...(s.naglowki ?? []).flatMap((n) => (n.rzut ? [n.rzut[0] / SKALA] : [])));
+const najglebszy = Math.max(1, ...(s.naglowki ?? []).flatMap((n) => (n.rzut ? [n.rzut[1] / SKALA] : [])));
+---
+<section class:list={['s', 's-tabela', s.rysunek && 'z-rysunkiem', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <div class="tabela-opis-sekcji">
+      <Glowka tytul={s.tytul} lead={s.lead} />
+      {
+        s.rysunek === 'pojemnik' && (
+          <figure class="rysunek-pojemnik">
+            <svg viewBox="0 0 240 150" role="img" aria-label="Pojemnik z zaznaczonymi przegrodami">
+              <path class="rp-bryla" d="M30 46 L150 30 L214 52 L214 108 L94 128 L30 104 Z" />
+              <path class="rp-krawedz" d="M30 46 L94 68 L214 52 M94 68 L94 128" />
+              <path class="rp-przegroda" d="M62 57 L182 41 M90 38 L154 60 M120 34 L184 56" />
+            </svg>
+            {s.dopisek && <figcaption>{t(s.dopisek)}</figcaption>}
+          </figure>
+        )
+      }
+    </div>
+    <div class="tabela-ramka" tabindex={s.naglowki ? 0 : undefined} role={s.naglowki ? 'region' : undefined} aria-label={s.naglowki ? s.tytul : undefined}>
+      <table class:list={['tabela', s.naglowki ? 'tabela-porownanie' : 'tabela-parametry']}>
+        {
+          s.naglowki && (
+            <thead>
+              <tr>
+                {s.naglowki.map((n, i) => (
+                  <th scope="col" class:list={[i === 0 && 'tabela-legenda']}>
+                    {n.rzut && (
+                      <svg class="tabela-rzut" viewBox={`0 0 ${najwiekszy + 2} ${najglebszy + 8}`} aria-hidden="true">
+                        <rect x="1" y={najglebszy - n.rzut[1] / SKALA + 1} width={n.rzut[0] / SKALA} height={n.rzut[1] / SKALA} rx="1.5" />
+                        <circle cx={1 + n.rzut[0] / SKALA / 2} cy={najglebszy + 4.5} r="2.2" />
+                      </svg>
+                    )}
+                    <span class="tabela-nazwa">{t(n.tytul)}</span>
+                    {n.opis && <span class="tabela-opis">{t(n.opis)}</span>}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )
+        }
+        <tbody>
+          {
+            s.wiersze.map((wiersz) => (
+              <tr>
+                {wiersz.map((komorka, i) => (i === 0 ? <th scope="row">{t(komorka)}</th> : <td>{t(komorka)}</td>))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    {s.dopisek && !s.rysunek && <p class="s-stopka">{t(s.dopisek)}</p>}
+  </div>
+</section>

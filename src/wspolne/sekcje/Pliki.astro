@@ -1,0 +1,34 @@
+---
+import type { Pliki } from '../../tresc/typy.ts';
+import { adres, sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Pliki;
+  w: number;
+}
+const { s, w } = Astro.props;
+---
+<section class:list={['s', 's-pliki', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <Glowka nadtytul={s.nadtytul} tytul={s.tytul} lead={s.lead} />
+    <ul class="pliki">
+      {
+        s.pliki.map((p) => {
+          const doPobrania = p.href.startsWith('/media/');
+          return (
+            <li class="plik">
+              {p.format && <span class="plik-format">{p.format}</span>}
+              <h3 class="plik-nazwa">{t(p.nazwa)}</h3>
+              <p class="plik-opis">{t(p.opis)}</p>
+              <a class="link plik-akcja" href={adres(w, p.href)} download={doPobrania ? '' : undefined} aria-label={`${p.akcja}: ${p.nazwa}`}>
+                {p.akcja}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+    {s.stopka && <p class="s-stopka">{t(s.stopka)}</p>}
+  </div>
+</section>

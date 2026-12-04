@@ -1,0 +1,29 @@
+---
+// Zdjęcie z katalogu src/tresc/media.ts. Sam dobiera wymiary, mniejszą wersję i tekst alternatywny.
+import { obraz } from './narzedzia.ts';
+
+interface Props {
+  klucz: string;
+  /** Podpowiedź dla przeglądarki, jak szerokie będzie zdjęcie na ekranie. */
+  sizes?: string;
+  class?: string;
+  /** Zdjęcie z pierwszego ekranu: wczytaj od razu. */
+  pilny?: boolean;
+  /** Własny tekst alternatywny; '' dla zdjęcia czysto ozdobnego. */
+  alt?: string;
+}
+const { klucz, sizes = '(min-width: 62rem) 50vw, 100vw', class: klasa, pilny = false, alt } = Astro.props;
+const o = obraz(klucz);
+---
+<img
+  class:list={[klasa, o.napisy && 'kadr-napisy']}
+  src={o.src}
+  srcset={o.srcset}
+  sizes={o.srcset ? sizes : undefined}
+  width={o.w}
+  height={o.h}
+  alt={alt ?? o.alt}
+  loading={pilny ? 'eager' : 'lazy'}
+  fetchpriority={pilny ? 'high' : undefined}
+  decoding="async"
+/>

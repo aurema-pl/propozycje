@@ -1,0 +1,95 @@
+---
+import type { Karty } from '../../tresc/typy.ts';
+import Obraz from '../Obraz.astro';
+import Petla from '../Petla.astro';
+import { adres, sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Karty;
+  w: number;
+}
+const { s, w } = Astro.props;
+const n = s.elementy.length;
+const zMediami = s.elementy.some((e) => e.obraz || e.film);
+const zBoku = Boolean(s.obraz || s.film);
+const linki = [...(s.link ? [s.link] : []), ...(s.linki ?? [])];
+---
+<section class:list={['s', 's-karty', zBoku && 's-dwie', n === 0 && 's-same-linki', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <div class="s-tresc">
+      <Glowka nadtytul={s.nadtytul} tytul={s.tytul} lead={s.lead} />
+      {
+        s.lancuch && (
+          <ol class="lancuch">
+            {s.lancuch.map((x) => <li>{x}</li>)}
+          </ol>
+        )
+      }
+      {
+        n > 0 && (
+          <ul class:list={['karty', `karty-${n}`, zMediami && 'z-mediami', s.elementy.some((e) => e.pary) && 'z-parami', s.elementy.some((e) => e.liczba) && 'z-liczbami']}>
+            {s.elementy.map((e) => (
+              <li class="karta">
+                {(e.obraz || e.film) && (
+                  <figure class="karta-media">{e.film ? <Petla klucz={e.film} /> : <Obraz klucz={e.obraz!} sizes="(min-width: 62rem) 33vw, 100vw" />}</figure>
+                )}
+                <div class="karta-tresc">
+                  {e.nadtytul && <p class="nadtytul">{e.nadtytul}</p>}
+                  {e.liczba && <p class="karta-liczba">{e.liczba}</p>}
+                  <h3 class="karta-tytul">{t(e.tytul)}</h3>
+                  {e.tekst && <p>{t(e.tekst)}</p>}
+                  {e.tekst2 && <p class="karta-tekst2">{t(e.tekst2)}</p>}
+                  {e.punkty && (
+                    <ul class="punkty">
+                      {e.punkty.map((p) => (
+                        <li>{t(p)}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {e.pary && (
+                    <dl class="pary">
+                      {e.pary.map((p) => (
+                        <div>
+                          <dt>{p.etykieta}</dt>
+                          <dd>{t(p.tekst)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {e.link && (
+                    <a class="link" href={adres(w, e.link.href)}>
+                      {e.link.tekst}
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {s.stopka && <p class="s-stopka">{t(s.stopka)}</p>}
+      {
+        linki.length > 0 && (
+          <ul class="s-linki">
+            {linki.map((l) => (
+              <li>
+                <a class="link" href={adres(w, l.href)}>
+                  {l.tekst}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    {
+      zBoku && (
+        <figure class="s-media">
+          {s.film ? <Petla klucz={s.film} /> : <Obraz klucz={s.obraz!} />}
+          {s.podpisMedia && <figcaption>{t(s.podpisMedia)}</figcaption>}
+        </figure>
+      )
+    }
+  </div>
+</section>

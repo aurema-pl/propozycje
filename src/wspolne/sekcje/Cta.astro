@@ -1,0 +1,18 @@
+---
+import type { Cta } from '../../tresc/typy.ts';
+import { adres, sierotki as t } from '../narzedzia.ts';
+
+interface Props {
+  s: Cta;
+  w: number;
+}
+const { s, w } = Astro.props;
+---
+<section class:list={['s', 's-cta', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <span class="cta-slonce" aria-hidden="true"></span>
+    <h2 class="cta-tytul">{t(s.tytul)}</h2>
+    {s.tekst && <p class="cta-tekst">{t(s.tekst)}</p>}
+    <a class="przycisk glowny duzy" href={adres(w, s.przycisk.href)}>{s.przycisk.tekst}</a>
+  </div>
+</section>

@@ -1,0 +1,18 @@
+---
+import { kalkulator as k } from '../../tresc/glowna.ts';
+import type { Kalkulator as TypKalkulatora } from '../../tresc/typy.ts';
+import Kalkulator from '../Kalkulator.astro';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: TypKalkulatora;
+  w: number;
+}
+const { s, w } = Astro.props;
+---
+<section class:list={['s', 's-kalkulator', s.ton && `ton-${s.ton}`]} id={s.id ?? k.id}>
+  <div class="s-w">
+    <Glowka nadtytul={k.nadtytul} tytul={k.tytul} />
+    <Kalkulator w={w} />
+  </div>
+</section>

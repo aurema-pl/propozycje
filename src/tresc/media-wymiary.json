@@ -1,0 +1,230 @@
+{
+ "effimat-linia": {
+  "w": 1376,
+  "h": 1143
+ },
+ "effimat4-okno": {
+  "w": 1800,
+  "h": 1200
+ },
+ "effimat4-okno-bok": {
+  "w": 1800,
+  "h": 1200
+ },
+ "classic-hala": {
+  "w": 1800,
+  "h": 1012
+ },
+ "classic-okno": {
+  "w": 1800,
+  "h": 1200
+ },
+ "classic-ekran": {
+  "w": 1200,
+  "h": 1800
+ },
+ "classic-polki": {
+  "w": 1800,
+  "h": 1200
+ },
+ "classic-wnetrze": {
+  "w": 1800,
+  "h": 1200
+ },
+ "classic-bryla": {
+  "w": 1200,
+  "h": 1800
+ },
+ "czesci-pojemniki": {
+  "w": 1800,
+  "h": 1200
+ },
+ "szafa-sterownicza": {
+  "w": 1800,
+  "h": 1200
+ },
+ "porter-lozko": {
+  "w": 1800,
+  "h": 1578
+ },
+ "pojemnik-przegrody": {
+  "w": 1800,
+  "h": 1013
+ },
+ "effimat-wieza": {
+  "w": 1200,
+  "h": 1800
+ },
+ "przenosnik-luk": {
+  "w": 1200,
+  "h": 1800
+ },
+ "effimat-wnetrze": {
+  "w": 1200,
+  "h": 1800
+ },
+ "dwie-osoby-classic": {
+  "w": 1254,
+  "h": 1254
+ },
+ "effimat-przenosnik": {
+  "w": 1800,
+  "h": 821
+ },
+ "pojemnik-okno": {
+  "w": 1800,
+  "h": 1013
+ },
+ "siedziba-effimat": {
+  "w": 1800,
+  "h": 1350
+ },
+ "siedziba-slonce": {
+  "w": 1800,
+  "h": 1350
+ },
+ "montaz-effimat": {
+  "w": 1800,
+  "h": 1800
+ },
+ "amr-odbior": {
+  "w": 1800,
+  "h": 1800
+ },
+ "operator-effimat4": {
+  "w": 1800,
+  "h": 1013
+ },
+ "operator-wozek": {
+  "w": 1800,
+  "h": 1013
+ },
+ "wieza-od-srodka": {
+  "w": 1800,
+  "h": 1800
+ },
+ "wieza-effimat4": {
+  "w": 1800,
+  "h": 1013
+ },
+ "przenosnik-brama": {
+  "w": 1800,
+  "h": 1013
+ },
+ "przenosnik-rolki": {
+  "w": 1800,
+  "h": 1013
+ },
+ "pojemniki-rzad": {
+  "w": 1800,
+  "h": 1013
+ },
+ "roboty-kompletacja": {
+  "w": 1800,
+  "h": 1013
+ },
+ "montaz-okablowanie": {
+  "w": 1800,
+  "h": 1013
+ },
+ "montaz-serwis": {
+  "w": 1800,
+  "h": 1013
+ },
+ "classic-operator": {
+  "w": 1800,
+  "h": 1013
+ },
+ "classic-taca": {
+  "w": 1800,
+  "h": 1013
+ },
+ "hybryda": {
+  "w": 1800,
+  "h": 1013
+ },
+ "effimat4-z-gory": {
+  "w": 1800,
+  "h": 1013
+ },
+ "aurema-klatka-godstrup": {
+  "w": 1920,
+  "h": 1080
+ },
+ "aurema-klatka-kvik": {
+  "w": 2560,
+  "h": 1440
+ },
+ "aurema-klatka-sinful": {
+  "w": 1920,
+  "h": 1080
+ },
+ "aurema-klatka-skatepro": {
+  "w": 1920,
+  "h": 1080
+ },
+ "aurema-kompletacja-okno-v2": {
+  "w": 2000,
+  "h": 1125
+ },
+ "aurema-onas-effimat-ludzie": {
+  "w": 1200,
+  "h": 1200
+ },
+ "aurema-onas-odense-v2": {
+  "w": 1600,
+  "h": 1200
+ },
+ "aurema-oprogramowanie-hala-v2": {
+  "w": 1170,
+  "h": 780
+ },
+ "aurema-oprogramowanie-okno-v3": {
+  "w": 1200,
+  "h": 1800
+ },
+ "aurema-oprogramowanie-pojemnik-v2": {
+  "w": 1170,
+  "h": 780
+ },
+ "aurema-pojemnik-czesci-v2": {
+  "w": 1600,
+  "h": 1067
+ },
+ "aurema-poster-petla-eclassic": {
+  "w": 1280,
+  "h": 720
+ },
+ "aurema-poster-petla-hybryda": {
+  "w": 1280,
+  "h": 720
+ },
+ "aurema-poster-petla-montaz": {
+  "w": 1280,
+  "h": 720
+ },
+ "aurema-poster-petla-okno": {
+  "w": 1280,
+  "h": 720
+ },
+ "aurema-poster-petla-pojemniki": {
+  "w": 1280,
+  "h": 720
+ },
+ "aurema-poster-petla-przenosnik": {
+  "w": 1600,
+  "h": 900
+ },
+ "aurema-serwis-effimat": {
+  "w": 2400,
+  "h": 1200
+ },
+ "aurema-skladowanie-effimat4-v3": {
+  "w": 1600,
+  "h": 1067
+ },
+ "aurema-transport-podawanie-v2": {
+  "w": 1200,
+  "h": 1800
+ }
+}

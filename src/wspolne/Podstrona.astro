@@ -1,0 +1,18 @@
+---
+// Wszystkie sekcje jednej podstrony, po kolei. Wkłada się to do układu propozycji.
+import type { Strona } from '../tresc/typy.ts';
+import Sekcja from './Sekcja.astro';
+
+interface Props {
+  strona: Strona;
+  w: number;
+}
+const { strona, w } = Astro.props;
+const tytulSekcji = (i: number) => {
+  const s = strona.sekcje[i];
+  return s && 'tytul' in s ? s.tytul : undefined;
+};
+---
+<div class="podstrona">
+  {strona.sekcje.map((s, i) => <Sekcja s={s} w={w} okruszki={strona.okruszki} powtorzonyTytul={i > 0 && s.typ === 'faq' && [tytulSekcji(i - 1), (strona.sekcje[i - 1] as { nadtytul?: string }).nadtytul].includes(s.tytul)} />)}
+</div>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Warstwa_1" data-name="Warstwa 1" xmlns="http://www.w3.org/2000/svg" width="227.735" height="59.409" viewBox="0 0 227.735 59.409">
+  <g id="obrys_3" data-name="obrys 3">
+    <rect x="0" width="227.735" height="59.409" fill="#1e2835"/>
+  </g>
+  <g>
+    <line x1="0" y1="9.699" x2="227.735" y2="9.699" fill="none" stroke="#60738c" stroke-width="2.5"/>
+    <g>
+      <polyline points="227.735 45.547 155.112 45.547 114.858 41.017 74.603 45.547 0 45.547" fill="none" stroke="#60738c" stroke-width="2.5"/>
+      <polyline points="227.735 18.66 136.483 18.66 114.858 14.187 93.233 18.66 0 18.66" fill="none" stroke="#60738c" stroke-width="2.5"/>
+      <polyline points="227.735 27.602 142.707 27.602 114.858 23.131 87.007 27.602 0 27.602" fill="none" stroke="#60738c" stroke-width="2.5"/>
+      <polyline points="227.735 36.546 148.747 36.546 114.858 32.073 80.969 36.546 0 36.546" fill="none" stroke="#60738c" stroke-width="2.5"/>
+    </g>
+  </g>
+</svg>

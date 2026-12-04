@@ -1,0 +1,14 @@
+---
+// Krótki film bez dźwięku, który gra w kółko, gdy jest widoczny na ekranie (uruchamia go wspolne.js).
+import { film } from './narzedzia.ts';
+
+interface Props {
+  klucz: string;
+  class?: string;
+}
+const { klucz, class: klasa } = Astro.props;
+const f = film(klucz);
+---
+<video class:list={['petla', klasa]} muted loop playsinline preload="none" poster={f.plakat} aria-label={f.opis} data-petla>
+  <source src={f.src} type="video/mp4" />
+</video>

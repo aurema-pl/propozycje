@@ -1,0 +1,40 @@
+---
+// Propozycja 5 „Plakat”: układ strony (głowa, nagłówek, stopka).
+// Tytuły krojem szeryfowym Fraunces (pliki lokalne w public/fonty), reszta DM Sans jak w marce.
+import Glowa from '../../wspolne/Glowa.astro';
+import Naglowek from '../../wspolne/Naglowek.astro';
+import PasekPropozycji from '../../wspolne/PasekPropozycji.astro';
+import { plik } from '../../wspolne/narzedzia.ts';
+import type { Link } from '../../tresc/typy.ts';
+import Stopka from './Stopka.astro';
+
+interface Props {
+  tytul: string;
+  opis: string;
+  slug?: string;
+  okruszki?: Link[];
+  pytania?: { pytanie: string; odpowiedz: string }[];
+  wczytaj?: string;
+}
+const { tytul, opis, slug = '', okruszki, pytania, wczytaj } = Astro.props;
+const W = 5;
+---
+<!doctype html>
+<html lang="pl" class="w5">
+  <head>
+    <Glowa w={W} tytul={tytul} opis={opis} slug={slug} okruszki={okruszki} pytania={pytania} wczytaj={wczytaj} />
+    <!-- Krój tytułów wczytujemy z wyprzedzeniem, bo jest w pierwszym ekranie -->
+    <link rel="preload" href={plik('fonty/Fraunces-opsz-wght-latin.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={plik('fonty/Fraunces-opsz-wght-latin-ext.woff2')} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <Naglowek w={W} slug={slug} logo="logo-kolor.svg" />
+    <main id="tresc">
+      <slot />
+    </main>
+    <Stopka w={W} />
+    <PasekPropozycji w={W} slug={slug} />
+    <script src={plik('wspolne/wspolne.js')} defer></script>
+    <script src={plik('w5/skrypt.js')} defer></script>
+  </body>
+</html>

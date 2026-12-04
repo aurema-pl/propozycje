@@ -1,0 +1,59 @@
+---
+// Stopka. Wspólna struktura; wygląd nadaje arkusz propozycji.
+import { STOPKA } from '../tresc/firma.ts';
+import { adres, plik, sierotki as t } from './narzedzia.ts';
+
+interface Props {
+  w: number;
+  logo?: string;
+  class?: string;
+}
+const { w, logo = 'logo-na-granacie.svg', class: klasa } = Astro.props;
+---
+<footer class:list={['stopka', klasa]}>
+  <div class="stopka-w">
+    <div class="stopka-marka">
+      <a class="logo" href={adres(w, '/')} aria-label="Aurema, strona główna">
+        <img src={plik(`marka/${logo}`)} width="162" height="30" alt="Aurema" loading="lazy" />
+      </a>
+      <p class="stopka-haslo">{t(STOPKA.haslo)}</p>
+      <a class="przycisk glowny" href={adres(w, STOPKA.przycisk.href)}>{STOPKA.przycisk.tekst}</a>
+    </div>
+    <nav class="stopka-kolumny" aria-label="Stopka">
+      {
+        STOPKA.kolumny.map((k) => (
+          <div class="stopka-kolumna">
+            <h2>{k.tytul}</h2>
+            <ul>
+              {k.linki.map((l) => (
+                <li>
+                  <a href={adres(w, l.href)}>{l.tekst}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="stopka-kolumna">
+        <h2>{STOPKA.kontakt.tytul}</h2>
+        <ul>
+          {STOPKA.kontakt.teksty.map((x) => <li>{x}</li>)}
+          {
+            STOPKA.kontakt.linki.map((l) => (
+              <li>
+                <a href={l.href} rel="noopener">{l.tekst}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+    <div class="stopka-dol">
+      <p class="stopka-prawa">{STOPKA.prawa}</p>
+      <p class="stopka-dane">{t(STOPKA.dane)}</p>
+      <ul class="stopka-linki">
+        {STOPKA.linki.map((l) => <li><a href={adres(w, l.href)}>{l.tekst}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>

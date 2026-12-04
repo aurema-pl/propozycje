@@ -1,0 +1,1905 @@
+/* Propozycja 5 „Plakat”.
+   Strona jak seria plakatów: każda sekcja to jedna płaszczyzna koloru z marki, wielkie płaskie słońce
+   wraca w różnych kolorach i miejscach, tytuły są złożone szeryfem (Fraunces) jak w magazynie.
+   Świadomie wychodzimy poza księgę znaku tylko w kroju tytułów; kolory zostają z marki.
+   Rogi są ostre (promień 0). Wyjątki: przyciski-pigułki z marki i same koła.
+   Układ arkusza: krój, zmienne, elementy wspólne, nagłówek, strona główna (klasy .g5-…), podstrony, stopka, ruch. */
+
+/* ---------- Krój tytułów: Fraunces (czcionka zmienna, osie grubości i rozmiaru optycznego) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonty/Fraunces-opsz-wght-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonty/Fraunces-opsz-wght-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonty/Fraunces-italic-opsz-wght-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../fonty/Fraunces-italic-opsz-wght-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Zmienne propozycji ---------- */
+.w5 {
+  --kroj-tytul: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --waga-tytul: 420;
+  --r: 0;
+  --r-maly: 0;
+  --h2: clamp(2.25rem, 1.3rem + 3.2vw, 4.25rem);
+  --h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  /* Linie siatki redakcyjnej: cienkie i wyraźne */
+  --linia-mocna: var(--granat-800);
+  /* Przycisk główny: granat na jasnym tle, ciepła biel na ciemnym */
+  --przycisk-tlo: var(--granat-800);
+  --przycisk-tekst: var(--biel-ciepla);
+  --przycisk-tlo-hover: var(--rudy-700);
+  --fokus: var(--rudy-500);
+  /* Kolor słońca (zmieniany w sekcjach) */
+  --slonce: var(--rudy-500);
+}
+@media (max-width: 61.99rem) {
+  .w5 {
+    --naglowek-wys: 4rem;
+  }
+}
+/* Ciemne płaszczyzny: granat, zieleń-900, stopka, ramka przy pytaniach, wynik kalkulatora */
+.w5 .ton-ciemny,
+.w5 .g5-tech,
+.w5 .g5-efekt-pas,
+.w5 .stopka,
+.w5 .faq-bok,
+.w5 .kalk-wynik {
+  --linia-mocna: rgb(252 249 243 / 0.34);
+  --przycisk-tlo: var(--biel-ciepla);
+  --przycisk-tekst: var(--granat-800);
+  --przycisk-tlo-hover: var(--rudy-200);
+  --fokus: var(--rudy-200);
+}
+/* Rude płaszczyzny: obramowanie fokusu musi być widać na rudym */
+.w5 .s-cta,
+.w5 .g5-efekt {
+  --fokus: var(--granat-950);
+}
+
+/* ---------- Typografia ---------- */
+.w5 h1,
+.w5 h2,
+.w5 h3 {
+  font-optical-sizing: auto;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.w5 h1 {
+  letter-spacing: -0.03em;
+}
+.w5 em {
+  font-style: italic;
+}
+.w5 :focus-visible {
+  outline-color: var(--fokus);
+  border-radius: 0;
+}
+.w5 .woda {
+  display: block;
+  width: 100%;
+}
+
+/* ---------- Przyciski i odnośniki ---------- */
+.w5 .przycisk.glowny {
+  background: var(--przycisk-tlo);
+  color: var(--przycisk-tekst);
+}
+.w5 .przycisk.glowny:hover {
+  background: var(--przycisk-tlo-hover);
+  color: var(--przycisk-tekst);
+}
+.w5 .przycisk.obrys {
+  border-color: currentColor;
+  color: var(--tekst);
+}
+.w5 .przycisk.obrys:hover {
+  background: var(--tekst);
+  border-color: var(--tekst);
+  color: var(--tlo);
+}
+.w5 .ton-ciemny .przycisk.obrys,
+.w5 .faq-bok .przycisk.obrys {
+  border-color: rgb(252 249 243 / 0.6);
+  color: var(--biel-ciepla);
+}
+.w5 .ton-ciemny .przycisk.obrys:hover,
+.w5 .faq-bok .przycisk.obrys:hover {
+  border-color: var(--biel-ciepla);
+  background: var(--biel-ciepla);
+  color: var(--granat-800);
+}
+/* Link ze strzałką jako zwykły tekst: po zawinięciu strzałka idzie za ostatnim słowem, a nie ucieka na prawy brzeg */
+.w5 .link {
+  display: inline-block;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+.w5 .link:hover {
+  text-decoration-thickness: 2px;
+}
+.w5 .link::after {
+  display: inline-block;
+  margin-left: 0.4em;
+}
+
+/* ---------- Elementy wspólne strony głównej ---------- */
+/* Słońce: płaskie koło. Zewnętrzny element przesuwa skrypt (paralaksa, zmienna --p), wewnętrzny to samo koło. */
+.g5-slonce {
+  position: absolute;
+  pointer-events: none;
+  translate: 0 calc(var(--p, 0) * 1px);
+  will-change: translate;
+}
+.g5-slonce > span {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--slonce);
+}
+/* Plansza: zdjęcie albo film jak odbitka z marginesem */
+.g5-plansza {
+  position: relative;
+  padding: clamp(0.45rem, 0.9vw, 0.85rem);
+  background: var(--biel-ciepla);
+}
+.g5-plansza img,
+.g5-plansza video {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.g5-s {
+  padding-block: var(--odstep);
+  background: var(--tlo);
+  color: var(--tekst);
+}
+/* Głowa sekcji: cienka linia nad tytułem, tytuł szeryfem */
+.g5-glowka {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-tytul {
+  max-width: 17ch;
+  font-size: clamp(2.5rem, 1.2rem + 4.4vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.g5-glowka-lead {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  color: var(--tekst-2);
+}
+@media (min-width: 62rem) {
+  .g5-glowka-2 {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 2rem 4rem;
+  }
+}
+.g5-podpis {
+  font-size: var(--maly);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--akcent-mocny);
+}
+.g5-maly-nr {
+  font-size: var(--maly);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--akcent-mocny);
+}
+.g5-wielki-nr {
+  display: block;
+  font-family: var(--kroj-tytul);
+  font-optical-sizing: auto;
+  font-weight: 280;
+  font-size: clamp(4rem, 2.6rem + 4.6vw, 7.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: var(--liczba);
+}
+
+/* ---------- Nagłówek ---------- */
+.w5 .naglowek {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+.w5 .naglowek.przewiniety,
+.w5.menu-otwarte .naglowek {
+  background: var(--biel-ciepla);
+  box-shadow: 0 1px 0 var(--granat-800);
+}
+.w5 .menu-lista a {
+  border-radius: 0;
+}
+.w5 .menu-lista a:hover,
+.w5 .menu-lista .aktywny > a {
+  color: var(--rudy-700);
+}
+.w5 .menu-lista .aktywny > a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.w5 .podmenu {
+  border: 1px solid var(--granat-800);
+  border-radius: 0;
+  background: var(--biel-ciepla);
+  box-shadow: none;
+}
+.w5 .podmenu a:hover {
+  background: var(--granat-50);
+}
+@media (max-width: 61.99rem) {
+  .w5 .menu-lista > li {
+    border-bottom-color: var(--granat-800);
+  }
+  .w5 .menu-lista > li > a {
+    font-family: var(--kroj-tytul);
+    font-weight: 400;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ======================================================================
+   STRONA GŁÓWNA
+   ====================================================================== */
+
+/* ---------- 1. Pierwszy ekran: plakat ---------- */
+.g5-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--naglowek-wys));
+  padding-top: calc(var(--naglowek-wys) + clamp(0.75rem, 3vh, 2.25rem));
+  padding-bottom: clamp(1rem, 3vh, 2rem);
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--biel-ciepla);
+}
+.g5-hero-w {
+  display: grid;
+  gap: clamp(0.9rem, 2.2vh, 1.5rem);
+  width: 100%;
+}
+.g5-haslo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+  font-weight: 600;
+}
+.g5-haslo::before {
+  content: '';
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+.g5-h1 {
+  position: relative;
+  z-index: 2;
+  max-width: 11.5ch;
+  font-size: clamp(2.5rem, 12.2vw, 5.5rem);
+  font-weight: 400;
+  line-height: 0.97;
+}
+.g5-hero-scena {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+/* Na telefonie słońce ma środek na prawej krawędzi ekranu, na wysokości zdjęcia.
+   Dzięki temu nie wchodzi pod tytuł ani pod drobny tekst, a wychyla się zza zdjęcia z prawej. */
+.g5-hero-slonce {
+  --sl: min(70vw, 22rem);
+  z-index: 0;
+  top: calc(50% - var(--sl) / 2);
+  right: calc(-1 * var(--margines) - var(--sl) / 2);
+  width: var(--sl);
+  animation: g5-wschod 2s var(--ruch) both;
+}
+.g5-hero-plansza {
+  z-index: 1;
+}
+.g5-hero-slonce > span {
+  animation: g5-wschod-kolo 2.2s var(--ruch) both;
+}
+.g5-hero-plansza {
+  width: min(76%, 30rem);
+}
+.g5-hero-plansza img {
+  aspect-ratio: 3 / 2;
+  object-position: 50% 60%;
+}
+.g5-hero-dol {
+  display: grid;
+  gap: clamp(1rem, 2.4vh, 1.75rem);
+  justify-items: start;
+}
+.g5-lead {
+  max-width: 34rem;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  line-height: 1.5;
+}
+.g5-hero-logotypy {
+  width: 100%;
+  margin-top: auto;
+  padding-top: clamp(1.25rem, 4vh, 2.5rem);
+}
+.w5 .logotypy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: clamp(0.9rem, 2vh, 1.25rem);
+  border-top: 1px solid var(--granat-800);
+}
+.w5 .logotypy img {
+  width: auto;
+  height: clamp(1.2rem, 2vw, 1.75rem);
+  max-width: 7.5rem;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.7;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+.w5 .logotypy img:hover {
+  filter: none;
+  opacity: 1;
+}
+@keyframes g5-wschod {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes g5-wschod-kolo {
+  from {
+    translate: 0 28%;
+    scale: 0.92;
+  }
+}
+@media (max-width: 40rem) {
+  .w5 .przyciski .przycisk {
+    flex: 1 1 100%;
+  }
+  .w5 .logotypy {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+  }
+}
+@media (min-width: 62rem) {
+  .g5-hero-w {
+    flex: 1;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(1rem, 2vw, 2rem);
+    row-gap: clamp(1rem, 3vh, 2rem);
+  }
+  .g5-haslo {
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+  .g5-h1 {
+    grid-column: 1 / 9;
+    grid-row: 2;
+    max-width: 10.5ch;
+    font-size: clamp(3.75rem, min(7.2vw, 10.8vh), 7.75rem);
+  }
+  .g5-hero-dol {
+    grid-column: 1 / 8;
+    grid-row: 3;
+    align-self: end;
+  }
+  .g5-hero-dol .przyciski {
+    flex-wrap: nowrap;
+  }
+  /* Na komputerze słońce liczy położenie od całego pierwszego ekranu: zaczyna się pod nagłówkiem */
+  .g5-hero-scena {
+    position: static;
+    grid-column: 8 / 13;
+    grid-row: 1 / 4;
+    align-self: end;
+    margin-bottom: 0;
+  }
+  .g5-hero-slonce {
+    --sl: min(80vh, 56vw);
+    width: var(--sl);
+    top: calc(var(--naglowek-wys) + 1.5vh);
+    right: calc(var(--sl) * -0.2);
+    bottom: auto;
+  }
+  .g5-hero-plansza {
+    width: 100%;
+  }
+  .g5-hero-plansza img {
+    aspect-ratio: 6 / 5;
+    max-height: 58vh;
+  }
+}
+
+/* ---------- 2. Sytuacja klienta: cztery nagłówki prasowe ---------- */
+.g5-problemy-lista {
+  display: grid;
+  column-gap: clamp(2rem, 5vw, 5rem);
+}
+.g5-problemy-lista li {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  padding: 1.1rem 0 clamp(2rem, 4vw, 3.25rem);
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-problemy-lista h3 {
+  font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.75rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.g5-problemy-lista p {
+  max-width: 30rem;
+  color: var(--tekst-2);
+}
+@media (min-width: 48rem) {
+  .g5-problemy-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.g5-przedpo {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  border: 1px solid var(--granat-800);
+  background: var(--biel);
+}
+.g5-przedpo .przedpo {
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+/* „Przed” i „Po”: rysunek bez zaokrągleń, podpisy szeryfem */
+.w5 .przedpo rect {
+  rx: 0;
+}
+.w5 .pp-hala {
+  fill: var(--biel-ciepla);
+  stroke: var(--granat-800);
+  stroke-width: 1;
+}
+.w5 .pp-regal {
+  fill: var(--granat-200);
+}
+.w5 .przedpo-plan figcaption {
+  font-family: var(--kroj-tytul);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  line-height: 1;
+}
+.w5 .przedpo-po figcaption {
+  color: var(--rudy-700);
+}
+
+/* ---------- 3. Oś strony: „Najpierw proces. Potem technologia.” ---------- */
+.g5-metoda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: var(--odstep) calc(var(--odstep) + clamp(3rem, 8vw, 8rem));
+  overflow: hidden;
+  overflow: clip;
+  background: var(--tlo);
+  color: var(--tekst);
+}
+.g5-metoda-w {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+.g5-metoda-slonce {
+  top: calc(-0.28 * min(72vw, 88svh));
+  right: calc(-0.3 * min(72vw, 88svh));
+  width: min(72vw, 88svh);
+}
+.g5-metoda-tytul {
+  font-size: clamp(2.75rem, 7.6vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.93;
+  letter-spacing: -0.04em;
+}
+.g5-metoda-tytul span,
+.g5-metoda-tytul em {
+  display: block;
+}
+.g5-metoda-tytul em {
+  font-weight: 340;
+  letter-spacing: -0.035em;
+}
+.g5-metoda-lead {
+  max-width: 38rem;
+  margin-top: clamp(1.75rem, 3vw, 2.75rem);
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.45;
+  color: var(--granat-200);
+}
+.g5-metoda-kroki {
+  display: grid;
+  gap: 2.5rem clamp(2rem, 4vw, 4rem);
+  margin-top: clamp(3rem, 7vw, 6rem);
+}
+.g5-metoda-kroki li {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-metoda-kroki h3 {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+  font-weight: 400;
+}
+.g5-metoda-kroki p {
+  max-width: 26rem;
+  color: var(--granat-200);
+}
+.g5-metoda-woda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: clamp(3.5rem, 9vw, 9rem);
+  color: rgb(96 115 140 / 0.32);
+}
+@media (min-width: 62rem) {
+  .g5-metoda-kroki {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 4. Co zyskujesz: wiersze redakcyjne ---------- */
+.g5-zyski-uklad {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.g5-zyski-lista li {
+  display: grid;
+  grid-template-columns: clamp(4.5rem, 8vw, 8rem) minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-block: 1.5rem clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-zyski-lista li:last-child {
+  border-bottom: 1px solid var(--linia-mocna);
+}
+.g5-zyski-lista .g5-wielki-nr {
+  font-size: clamp(3.5rem, 2.5rem + 3vw, 6rem);
+  color: var(--rudy-500);
+}
+.g5-zyski-lista > li > div {
+  display: grid;
+  gap: 0.6rem;
+}
+.g5-zyski-lista h3 {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  font-weight: 400;
+}
+.g5-zyski-lista p:last-child {
+  max-width: 34rem;
+  color: var(--tekst-2);
+}
+.g5-zyski-film {
+  background: var(--granat-800);
+}
+.g5-zyski-film video {
+  aspect-ratio: 16 / 10;
+}
+@media (min-width: 62rem) {
+  .g5-zyski-uklad {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .g5-zyski-film {
+    position: sticky;
+    top: calc(var(--naglowek-wys) + 2rem);
+  }
+  .g5-zyski-film video {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* ---------- 5. Technologia: spis treści magazynu (zieleń-900) ---------- */
+.g5-tech {
+  --tlo: var(--zielen-900);
+  --tekst: var(--biel-ciepla);
+  --tekst-2: var(--zielen-200);
+  --akcent-mocny: var(--rudy-200);
+  --liczba: var(--rudy-200);
+}
+.g5-spis {
+  border-bottom: 1px solid var(--linia-mocna);
+}
+.g5-spis-wiersz {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'nr nazwa strzalka'
+    'foto foto foto'
+    'tekst tekst tekst';
+  gap: 0.9rem 0.75rem;
+  align-items: center;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--linia-mocna);
+  color: inherit;
+  text-decoration: none;
+}
+.g5-spis-nr {
+  grid-area: nr;
+  align-self: start;
+  padding-top: 0.6em;
+  font-size: var(--maly);
+  font-weight: 600;
+  color: var(--rudy-200);
+}
+.g5-spis-nazwa {
+  grid-area: nazwa;
+  font-size: clamp(1.875rem, 0.9rem + 4.2vw, 5.5rem);
+  font-weight: 380;
+  overflow-wrap: normal;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  transition:
+    color 0.35s,
+    translate 0.5s var(--ruch);
+}
+.g5-spis-foto {
+  grid-area: foto;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--zielen-700);
+}
+.g5-spis-foto img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.g5-spis-tekst {
+  grid-area: tekst;
+  max-width: 30rem;
+  color: var(--zielen-200);
+}
+.g5-spis-strzalka {
+  grid-area: strzalka;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--rudy-200);
+  transition: translate 0.4s var(--ruch);
+}
+.g5-spis-wiersz:hover .g5-spis-nazwa,
+.g5-spis-wiersz:focus-visible .g5-spis-nazwa {
+  color: var(--rudy-200);
+}
+.g5-spis-wiersz:hover .g5-spis-strzalka,
+.g5-spis-wiersz:focus-visible .g5-spis-strzalka {
+  translate: 0.4rem 0;
+}
+.g5-spis-wiersz:focus-visible {
+  outline-offset: -2px;
+}
+@media (min-width: 62rem) {
+  .g5-spis-wiersz {
+    grid-template-columns: 3rem minmax(0, 1.6fr) 10rem minmax(0, 0.9fr) 2rem;
+    grid-template-areas: 'nr nazwa foto tekst strzalka';
+    gap: 0 clamp(1.25rem, 2.5vw, 2.5rem);
+    padding-block: clamp(1.25rem, 2.2vw, 2rem);
+  }
+  .g5-spis-nr {
+    padding-top: 0;
+    align-self: center;
+  }
+  .g5-spis-foto img {
+    aspect-ratio: 4 / 3;
+    filter: grayscale(1) contrast(1.05);
+    transition: filter 0.5s var(--ruch);
+  }
+  .g5-spis-foto {
+    transition: scale 0.6s var(--ruch);
+  }
+}
+/* Na komputerze zdjęcie przy wierszu powiększa się po najechaniu i odzyskuje kolor */
+@media (min-width: 62rem) and (hover: hover) {
+  .g5-spis-wiersz:hover .g5-spis-foto,
+  .g5-spis-wiersz:focus-visible .g5-spis-foto {
+    z-index: 3;
+    scale: 1.9;
+  }
+  .g5-spis-wiersz:hover .g5-spis-foto img,
+  .g5-spis-wiersz:focus-visible .g5-spis-foto img {
+    filter: none;
+  }
+  .g5-spis-wiersz:hover .g5-spis-nazwa {
+    translate: 0.5rem 0;
+  }
+}
+.g5-tech-stopka {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  font-family: var(--kroj-tytul);
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 2rem);
+  line-height: 1.2;
+}
+.g5-tech-stopka .link {
+  font-family: var(--kroj);
+  font-size: 1.125rem;
+}
+
+/* ---------- 6. Efekt: rudy plakat ---------- */
+.g5-efekt {
+  --slonce: var(--biel-ciepla);
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding-top: var(--odstep);
+  background: var(--rudy-500);
+  color: var(--rudy-900);
+}
+.g5-efekt-w {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+  padding-bottom: var(--odstep);
+}
+.g5-efekt h2 {
+  max-width: 11ch;
+  font-size: clamp(2.75rem, 1.1rem + 5.6vw, 7.25rem);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--biel-ciepla);
+}
+/* Tekst na rudym jest duży (min. 24 px), żeby kontrast wystarczał dla dużego tekstu */
+.g5-efekt-lead {
+  max-width: 34rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  font-size: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.g5-efekt-scena {
+  position: relative;
+  isolation: isolate;
+}
+.g5-efekt-slonce {
+  z-index: -1;
+  width: 86%;
+  left: -12%;
+  top: -12%;
+}
+@media (max-width: 61.99rem) {
+  .g5-efekt-w {
+    gap: 5rem;
+  }
+}
+@media (min-width: 62rem) {
+  .g5-efekt-slonce {
+    width: 118%;
+    left: -34%;
+    top: -30%;
+  }
+}
+/* Duoton rudy: zdjęcie w skali szarości mnożone przez rude tło, cienie w rudy-900 */
+.g5-duoton-rudy {
+  padding: 0;
+  overflow: hidden;
+  background: var(--rudy-500);
+}
+.g5-duoton-rudy img {
+  aspect-ratio: 1;
+  object-position: 58% 50%;
+  filter: grayscale(1) contrast(1.15) brightness(1.08);
+  mix-blend-mode: multiply;
+}
+.g5-duoton-rudy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rudy-900);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+.g5-efekt-pas {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  background: var(--rudy-900);
+  color: var(--biel-ciepla);
+}
+.g5-efekt-lista {
+  display: grid;
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+.g5-efekt-lista li {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-efekt-lista .g5-maly-nr {
+  color: var(--rudy-200);
+}
+.g5-efekt-lista h3 {
+  font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  font-weight: 400;
+}
+.g5-efekt-lista p {
+  color: var(--rudy-200);
+}
+@media (min-width: 62rem) {
+  .g5-efekt-w {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .g5-efekt-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 7. Kalkulator: formularz jak papierowy ---------- */
+.w5 .kalk {
+  gap: 0;
+}
+.w5 .kalk-form {
+  gap: 1.75rem;
+  border: 1px solid var(--granat-800);
+  border-radius: 0;
+  background: var(--biel);
+}
+.w5 .kalk-tytul {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--granat-800);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  font-weight: 400;
+}
+.w5 .kalk-pola {
+  gap: 1.5rem 2rem;
+  counter-reset: pole;
+}
+.w5 .kalk-pola .pole label {
+  counter-increment: pole;
+}
+.w5 .kalk-pola .pole label::before {
+  content: counter(pole, decimal-leading-zero);
+  margin-right: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--rudy-700);
+}
+.w5 .kalk-wynik {
+  min-height: clamp(20rem, 40vw, 26rem);
+  padding-bottom: clamp(11rem, 18vw, 13rem);
+  align-content: start;
+  border-radius: 0;
+  background: var(--granat-800);
+  color: var(--biel-ciepla);
+}
+.w5 .kalk-wynik[data-poziom] {
+  background: var(--granat-800);
+  color: var(--biel-ciepla);
+  box-shadow: none;
+}
+.w5 .kalk-wynik-tytul {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1;
+}
+.w5 .kalk-wynik .kalk-wynik-tekst,
+.w5 .kalk-wynik[data-poziom] .kalk-wynik-tekst {
+  color: var(--biel-ciepla);
+}
+.w5 .kalk-wynik .kalk-wynik-meta,
+.w5 .kalk-wynik[data-poziom] .kalk-wynik-meta {
+  color: var(--granat-200);
+}
+.w5 .kalk-wynik > :not(.g5-kalk-scena) {
+  position: relative;
+  z-index: 1;
+}
+.g5-kalk-scena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Słońce wyniku: im większy potencjał, tym większe słońce nad wodą */
+.g5-kalk-slonce {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 15rem;
+  aspect-ratio: 1;
+  margin-left: -7.5rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  translate: 0 50%;
+  scale: 0.35;
+  transition: scale 1.2s var(--ruch);
+}
+.kalk-wynik[data-poziom='niski'] .g5-kalk-slonce {
+  scale: 0.6;
+}
+.kalk-wynik[data-poziom='umiarkowany'] .g5-kalk-slonce {
+  scale: 0.9;
+}
+.kalk-wynik[data-poziom='wysoki'] .g5-kalk-slonce {
+  scale: 1.2;
+}
+.kalk-wynik[data-poziom='duzy'] .g5-kalk-slonce {
+  scale: 1.4;
+}
+.g5-kalk-woda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3.5rem;
+  color: var(--granat-800);
+}
+@media (min-width: 62rem) {
+  .w5 .kalk {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+  .w5 .kalk-form {
+    border-right: 0;
+  }
+}
+
+/* ---------- 8. Realizacje: wielkie liczby ---------- */
+.g5-realizacje {
+  --slonce: var(--rudy-200);
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+.g5-realizacje > .s-w {
+  position: relative;
+  z-index: 1;
+}
+.g5-realizacje-slonce {
+  top: calc(-0.55 * min(52vw, 44rem));
+  right: calc(-0.22 * min(52vw, 44rem));
+  width: min(52vw, 44rem);
+}
+.g5-realizacje .g5-glowka {
+  border-top: 0;
+  padding-top: 0;
+}
+.g5-realizacje .g5-tytul {
+  max-width: 12ch;
+}
+.g5-realizacje .g5-glowka-lead {
+  max-width: 36rem;
+}
+.g5-real-lista {
+  border-bottom: 1px solid var(--linia-mocna);
+}
+.g5-real {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-real-tekst {
+  display: grid;
+  gap: 0.75rem;
+}
+.g5-real-liczba {
+  font-family: var(--kroj-tytul);
+  font-optical-sizing: auto;
+  font-weight: 360;
+  font-size: clamp(3rem, 1.4rem + 4.6vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  color: var(--biel-ciepla);
+}
+.g5-real-opis {
+  max-width: 24rem;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  color: var(--granat-200);
+}
+.g5-real-kadr img {
+  aspect-ratio: 12 / 5;
+}
+.g5-real-kadr .film-przycisk {
+  left: clamp(1rem, 2vw, 1.5rem);
+  bottom: clamp(1rem, 2vw, 1.5rem);
+}
+.g5-real-link {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+@media (min-width: 62rem) {
+  .g5-real {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .g5-real:nth-child(even) .g5-real-tekst {
+    order: 2;
+  }
+}
+
+/* ---------- 9. Dla kogo ma sens: dwie szpalty (zieleń) ---------- */
+.g5-pasuje {
+  --tlo: var(--zielen-50);
+  --tekst: var(--zielen-900);
+  --tekst-2: var(--zielen-700);
+  --linia-mocna: var(--zielen-900);
+  --liczba: var(--zielen-700);
+  --akcent-mocny: var(--zielen-700);
+}
+.g5-szpalty {
+  display: grid;
+  gap: 3rem;
+}
+.g5-szpalta h2 {
+  padding-block: 1.1rem 1.25rem;
+  border-top: 1px solid var(--linia-mocna);
+  border-bottom: 1px solid var(--linia-mocna);
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem);
+  font-weight: 400;
+}
+.g5-szpalta-nie h2 {
+  font-style: italic;
+}
+.g5-szpalta li {
+  position: relative;
+  padding: 1rem 0 1rem 2rem;
+  border-bottom: 1px solid var(--zielen-200);
+}
+.g5-szpalta li::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 1.45rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--zielen-700);
+}
+.g5-szpalta-nie li::before {
+  top: 1.75rem;
+  height: 1.5px;
+  border-radius: 0;
+  background: var(--zielen-900);
+}
+.g5-trzy {
+  margin-top: clamp(4rem, 8vw, 7rem);
+  padding-top: clamp(1.25rem, 2vw, 1.75rem);
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-trzy-wstep {
+  max-width: 18ch;
+  font-family: var(--kroj-tytul);
+  font-optical-sizing: auto;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.g5-trzy-lista {
+  display: grid;
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.g5-trzy-lista li {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.35;
+}
+.g5-trzy-lista .g5-wielki-nr {
+  font-size: clamp(5rem, 3rem + 7vw, 10rem);
+}
+.g5-trzy-dol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--zielen-200);
+}
+.g5-trzy-dol p {
+  max-width: 34rem;
+  color: var(--tekst-2);
+}
+@media (min-width: 48rem) {
+  .g5-szpalty {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+  .g5-szpalta-tak {
+    padding-right: clamp(1.5rem, 3vw, 3rem);
+  }
+  .g5-szpalta-nie {
+    padding-left: clamp(1.5rem, 3vw, 3rem);
+    border-left: 1px solid var(--linia-mocna);
+  }
+  .g5-trzy-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 10. Pięć kroków ---------- */
+.g5-kroki {
+  --tlo: var(--biel);
+}
+.g5-kroki-lista {
+  display: grid;
+}
+.g5-kroki-lista li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  align-content: start;
+  padding-block: 1.25rem 1.75rem;
+  border-top: 1px solid var(--linia-mocna);
+}
+.g5-kroki-lista .g5-wielki-nr {
+  grid-row: span 2;
+  font-size: clamp(4rem, 2.6rem + 4.4vw, 7.5rem);
+  color: var(--rudy-500);
+}
+.g5-kroki-lista h3 {
+  font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.625rem);
+  font-weight: 450;
+}
+.g5-kroki-lista p {
+  color: var(--tekst-2);
+}
+.g5-kroki-stopka {
+  max-width: 40rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--tekst-2);
+}
+@media (min-width: 62rem) {
+  .g5-kroki-lista {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .g5-kroki-lista li {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.25rem 1.25rem 2rem 0;
+  }
+  .g5-kroki-lista li + li {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--linia-mocna);
+  }
+  .g5-kroki-lista .g5-wielki-nr {
+    grid-row: auto;
+    margin-bottom: 0.75rem;
+  }
+}
+
+/* ---------- 12. Zamknięcie: słońce nad wodą na całą szerokość ---------- */
+.g5-final {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding-top: var(--odstep);
+  background: var(--tlo);
+  color: var(--tekst);
+  text-align: center;
+}
+.g5-final-w {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+}
+.g5-final h2 {
+  max-width: 11ch;
+  font-size: clamp(3rem, 1rem + 7vw, 8.75rem);
+  font-weight: 400;
+  line-height: 0.93;
+  letter-spacing: -0.04em;
+}
+.g5-final p {
+  max-width: 34rem;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  line-height: 1.35;
+  color: var(--granat-200);
+}
+.g5-final .przycisk {
+  margin-top: 0.5rem;
+}
+.g5-final-scena {
+  --sl: min(88vw, 58rem);
+  position: relative;
+  height: calc(var(--sl) * 0.62);
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
+  overflow: hidden;
+  overflow: clip;
+}
+.g5-final-slonce {
+  top: 0;
+  left: 50%;
+  width: var(--sl);
+  margin-left: calc(var(--sl) / -2);
+}
+.g5-final-woda {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: calc(var(--sl) * 0.18);
+  color: var(--granat-950);
+}
+
+/* ---------- 11. Pytania (strona główna i podstrony) ---------- */
+.w5 .faq {
+  border-top: 1px solid var(--linia-mocna);
+}
+.w5 .faq-pytanie {
+  border-bottom-color: var(--linia-mocna);
+}
+.w5 .faq-pytanie summary {
+  padding-block: 1.4rem;
+}
+.w5 .faq-pytanie h3 {
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
+  font-weight: 400;
+  line-height: 1.12;
+}
+.w5 .faq-pytanie summary:hover h3 {
+  color: var(--rudy-700);
+}
+.w5 .faq-znak {
+  border-color: var(--linia-mocna);
+  border-width: 1px;
+}
+.w5 .faq-pytanie[open] .faq-znak {
+  border-color: var(--rudy-500);
+  background: var(--rudy-500);
+  color: var(--granat-950);
+}
+.w5 .faq-bok {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--granat-800);
+}
+/* Ćwiartka słońca w rogu ramki */
+.w5 .faq-bok::before {
+  content: '';
+  position: absolute;
+  top: -5.5rem;
+  right: -5.5rem;
+  width: 11rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+.w5 .faq-bok h3 {
+  position: relative;
+  max-width: calc(100% - 4.5rem);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  font-weight: 400;
+}
+
+/* ======================================================================
+   PODSTRONY
+   ====================================================================== */
+
+/* Tytuł sekcji szeryfem z cienką linią nad nim */
+.w5 .s-glowka {
+  max-width: none;
+  padding-top: clamp(1rem, 2vw, 1.4rem);
+  border-top: 1px solid var(--linia-mocna);
+}
+.w5 .s-glowka > * {
+  max-width: 46rem;
+}
+.w5 .s-glowka.vh {
+  border: 0;
+}
+.w5 .s-tytul {
+  font-size: var(--h2);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.w5 .s-dwie .s-tytul {
+  max-width: 18ch;
+}
+
+/* Wstęp podstrony jako plakat: duży tytuł, zdjęcie jako plansza, kawałek słońca w rogu */
+.w5 .s-wstep {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  margin-top: calc(-1 * var(--naglowek-wys));
+  padding-top: calc(var(--naglowek-wys) + clamp(2rem, 6vw, 5rem));
+  padding-bottom: clamp(3.5rem, 8vw, 7rem);
+}
+.w5 .s-wstep::before {
+  --sl: clamp(15rem, 44vw, 44rem);
+  content: '';
+  position: absolute;
+  right: calc(var(--sl) * -0.32);
+  bottom: calc(var(--sl) * -0.46);
+  width: var(--sl);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  animation: g5-wschod-kolo 2s var(--ruch) both;
+}
+.w5 .s-wstep > .s-w {
+  position: relative;
+  z-index: 1;
+}
+.w5 .wstep-tytul {
+  max-width: 15ch;
+  font-size: clamp(2.75rem, 1.2rem + 5.2vw, 6.75rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+.w5 .s-wstep.ma-obraz .wstep-tytul {
+  font-size: clamp(2.75rem, 1.4rem + 4vw, 5.5rem);
+}
+.w5 .wstep-lead {
+  color: var(--granat-800);
+}
+.w5 .wstep-obraz {
+  padding: clamp(0.45rem, 0.9vw, 0.85rem);
+  background: var(--biel-ciepla);
+}
+.w5 .okruszki li::after {
+  content: '/';
+  color: var(--granat-500);
+}
+.w5 .kotwice a {
+  border: 1px solid var(--granat-800);
+  border-radius: 0;
+}
+.w5 .kotwice a:hover {
+  background: var(--granat-800);
+  border-color: var(--granat-800);
+  color: var(--biel-ciepla);
+}
+@media (max-width: 61.99rem) {
+  /* Na telefonie słońce chowa się za zdjęciem albo w samym rogu, żeby nie wchodziło pod drobny tekst */
+  /* Bez zdjęcia słońce ma własny pas pod treścią, żeby nie wchodziło pod tekst ani przyciski kotwic */
+  .w5 .s-wstep:not(.ma-obraz) {
+    padding-bottom: 7.5rem;
+  }
+  .w5 .s-wstep:not(.ma-obraz)::before {
+    --sl: 13rem;
+    right: -5rem;
+    bottom: -7.5rem;
+  }
+  .w5 .s-wstep.ma-obraz::before {
+    --sl: 80vw;
+    right: -22vw;
+    bottom: -12vw;
+  }
+  .w5 .s-wstep.ma-obraz .wstep-obraz {
+    width: 88%;
+    margin-left: auto;
+  }
+}
+
+/* Plansze: zdjęcia i filmy w sekcjach podstron */
+.w5 .s-media img,
+.w5 .s-media video,
+.w5 .karta-media img,
+.w5 .karta-media video,
+.w5 .wstep-obraz img,
+.w5 .realizacja-media img,
+.w5 .galeria img,
+.w5 .zespol-filmy video {
+  border-radius: 0;
+}
+
+/* Karty: kolumny rozdzielone liniami, bez ramek */
+.w5 .karty {
+  gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+}
+.w5 .karta {
+  padding-top: 1rem;
+  overflow: visible;
+  border: 0;
+  border-top: 1px solid var(--linia-mocna);
+  border-radius: 0;
+  background: transparent;
+}
+.w5 .karta-tresc {
+  padding: 1.1rem 0 0;
+}
+.w5 .karta-media + .karta-tresc {
+  padding-top: 1.25rem;
+}
+.w5 .karta-tytul {
+  font-size: var(--h3);
+  font-weight: 420;
+}
+.w5 .karta-tekst2,
+.w5 .pary {
+  border-top-color: var(--linia);
+}
+@media (min-width: 62rem) {
+  .w5 .karty-4.z-mediami .karta-tresc {
+    padding: 0 0 0 1.5rem;
+  }
+}
+/* Liczby wielkim szeryfem */
+.w5 .karta-liczba,
+.w5 .liczba-wartosc {
+  font-family: var(--kroj-tytul);
+  font-optical-sizing: auto;
+  font-weight: 360;
+  font-size: clamp(3rem, 1.8rem + 4vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  /* „2500 m² → 100 m²” łamie się w równe wiersze, a nie z samym „m²” na dole */
+  text-wrap: balance;
+}
+.w5 .liczba {
+  border-top: 1px solid var(--linia-mocna);
+}
+.w5 .s-liczby {
+  --linia-mocna: rgb(252 249 243 / 0.34);
+}
+/* Łańcuch (np. Pieniądze, Praca na co dzień, Kolejne lata): zamiast pastylek redakcyjny wiersz
+   szeryfem ze strzałkami. Strzałka stoi przy słowie, więc po zawinięciu nie zostaje sama na końcu wiersza. */
+.w5 .lancuch {
+  gap: 0.35rem 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--linia);
+}
+.w5 .lancuch li {
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tekst);
+  font-family: var(--kroj-tytul);
+  font-weight: 400;
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+  letter-spacing: -0.015em;
+}
+.w5 .ton-ciemny .lancuch li {
+  background: none;
+  color: var(--biel-ciepla);
+}
+.w5 .lancuch li:not(:last-child)::after {
+  content: '→';
+  margin: 0;
+  translate: none;
+  font-family: var(--kroj);
+  color: var(--akcent);
+}
+
+/* Kroki: wielkie cyfry szeryfem zamiast kółek */
+.w5 .krok {
+  padding-top: 1rem;
+  border-top: 1px solid var(--linia-mocna);
+}
+.w5 .krok-nr {
+  display: block;
+  width: auto;
+  min-width: 3.5rem;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--liczba);
+  font-family: var(--kroj-tytul);
+  font-optical-sizing: auto;
+  font-weight: 280;
+  font-size: clamp(3rem, 2.2rem + 2.6vw, 4.75rem);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  place-items: initial;
+}
+.w5 .krok-tytul {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 450;
+}
+.w5 .krok-tresc {
+  padding-top: 0;
+}
+@media (min-width: 62rem) {
+  .w5 .s-kroki:not(.s-dwie) .kroki {
+    gap: 0 1.5rem;
+  }
+  .w5 .s-kroki:not(.s-dwie) .krok:not(:last-child)::after {
+    content: none;
+  }
+}
+
+/* Realizacje na podstronach */
+.w5 .realizacja-nazwa {
+  font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.75rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.w5 .realizacja + .realizacja {
+  border-top-color: var(--linia-mocna);
+}
+/* Kadry z wypalonymi napisami: węższy kadr od góry, żeby napis u dołu (np. w filmie Kvik) nie wchodził w obraz */
+.w5 img.kadr-napisy {
+  aspect-ratio: 12 / 5;
+  object-position: 50% 0;
+}
+.w5 .realizacja-media {
+  padding: clamp(0.4rem, 0.8vw, 0.75rem);
+  background: var(--biel-ciepla);
+  box-shadow: 0 0 0 1px var(--linia-mocna);
+}
+.w5 .realizacja-media .film-przycisk {
+  left: 1.5rem;
+  bottom: 1.5rem;
+}
+.w5 .realizacja-kafel {
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--linia-mocna);
+  border-radius: 0;
+  background: transparent;
+}
+.w5 .realizacja-kafel .realizacja-media {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  box-shadow: none;
+}
+.w5 .realizacja-kafel .realizacja-media img {
+  border-radius: 0;
+}
+.w5 .realizacja-kafel .realizacja-nazwa {
+  font-size: 1.75rem;
+}
+.w5 .realizacja-kafel .liczba-wartosc {
+  font-size: 2.5rem;
+}
+
+/* Listy „tak / nie”: szpalty bez ramek */
+.w5 .listy {
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+}
+.w5 .lista {
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--linia-mocna);
+  border-radius: 0;
+  background: transparent;
+}
+.w5 .s-listy {
+  --linia-mocna: var(--zielen-900);
+}
+.w5 .lista-tytul {
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  font-weight: 400;
+}
+.w5 .pasek-udzialu span,
+.w5 .kafel,
+.w5 .kafel img,
+.w5 .plik-format,
+.w5 .formularz-stan {
+  border-radius: 0;
+}
+.w5 .kafel {
+  border: 1px solid var(--linia);
+  background: transparent;
+}
+
+/* Tabele redakcyjne: tylko linie poziome */
+/* Odstęp między tytułem a górną linią tabeli (główka jest tu ostatnim dzieckiem i traci swój margines) */
+.w5 .s-tabela .tabela-opis-sekcji {
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 62rem) {
+  .w5 .s-tabela:has(.tabela-parametry) .tabela-opis-sekcji {
+    margin-bottom: 0;
+  }
+}
+.w5 .tabela-ramka {
+  border: 0;
+  border-block: 1px solid var(--linia-mocna);
+  border-radius: 0;
+  background: transparent;
+}
+.w5 .tabela thead th {
+  border-bottom: 1px solid var(--linia-mocna);
+  background: transparent;
+  color: var(--tekst);
+}
+.w5 .tabela thead .tabela-nazwa {
+  font-family: var(--kroj-tytul);
+  font-weight: 420;
+  font-size: 1.375rem;
+  letter-spacing: -0.01em;
+}
+.w5 .tabela thead th.tabela-legenda,
+.w5 .tabela-opis {
+  color: var(--tekst-2);
+}
+.w5 .tabela th,
+.w5 .tabela td {
+  padding-inline: 0 1.25rem;
+}
+.w5 .tabela tbody tr + tr > * {
+  border-top-color: var(--linia);
+}
+.w5 .tabela-rzut rect {
+  fill: var(--granat-50);
+  stroke: var(--granat-800);
+  rx: 0;
+}
+
+/* Pliki, zespół, ramki, kanały: kolumny z linią u góry */
+.w5 .plik,
+.w5 .osoba,
+.w5 .ramka {
+  padding: 1.1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--linia-mocna);
+  border-radius: 0;
+  background: transparent;
+}
+.w5 .plik-format {
+  border: 1px solid var(--linia);
+  background: transparent;
+}
+.w5 .plik-nazwa,
+.w5 .osoba-imie {
+  font-size: 1.625rem;
+  font-weight: 420;
+}
+.w5 .osoba-znak {
+  font-family: var(--kroj-tytul);
+  font-weight: 400;
+  font-size: 1.25rem;
+  color: var(--granat-950);
+}
+.w5 .kanal {
+  border-top: 1px solid var(--linia-mocna);
+}
+
+/* Formularze: pola z dolną linią, jak na papierze */
+.w5 .pole input,
+.w5 .pole select {
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--granat-800);
+  border-radius: 0;
+  background: transparent;
+  font-size: 1.125rem;
+}
+.w5 .pole textarea {
+  border: 1px solid var(--granat-800);
+  border-radius: 0;
+  background: transparent;
+}
+.w5 .pole input:focus-visible,
+.w5 .pole select:focus-visible,
+.w5 .pole textarea:focus-visible {
+  border-color: var(--rudy-500);
+  box-shadow: 0 2px 0 0 var(--rudy-500);
+}
+.w5 .pole [aria-invalid='true'] {
+  border-color: var(--rudy-700);
+  box-shadow: 0 2px 0 0 var(--rudy-700);
+}
+
+/* Wezwanie do rozmowy: rudy plakat z wielkim słońcem */
+.w5 .s-cta {
+  --sl: min(56vw, 90vh, 52rem);
+  padding-block: clamp(5rem, 10vw, 9rem);
+  text-align: left;
+}
+.w5 .s-cta > .s-w {
+  position: static;
+  justify-items: start;
+  gap: 1.5rem;
+}
+.w5 .s-cta > .s-w > :not(.cta-slonce) {
+  position: relative;
+  z-index: 1;
+}
+.w5 .cta-tytul {
+  max-width: 12ch;
+  font-size: clamp(3rem, 1.2rem + 6vw, 8rem);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--biel-ciepla);
+}
+/* Tekst na rudym ma min. 24 px (duży tekst), żeby kontrast wystarczał */
+.w5 .cta-tekst {
+  max-width: 30rem;
+  font-size: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem);
+  line-height: 1.35;
+}
+/* Na komputerze tytuł i tekst kończą się przed lewą krawędzią słońca (słońce zajmuje 0,78 swojej średnicy od prawej) */
+@media (min-width: 62rem) {
+  .w5 .cta-tytul,
+  .w5 .cta-tekst {
+    max-width: min(var(--cta-max, 12ch), calc(100vw - 0.78 * var(--sl) - max(var(--margines), (100vw - var(--szer)) / 2) - 2.5rem));
+  }
+  .w5 .cta-tekst {
+    --cta-max: 30rem;
+  }
+}
+.w5 .cta-slonce {
+  display: block;
+  position: absolute;
+  top: calc(50% - var(--sl) / 2);
+  right: calc(var(--sl) * -0.22);
+  width: var(--sl);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-200);
+}
+@media (max-width: 61.99rem) {
+  .w5 .s-cta {
+    padding-bottom: calc(58vw + 2rem);
+  }
+  .w5 .cta-slonce {
+    --sl: 92vw;
+    top: auto;
+    bottom: -40vw;
+    right: -18vw;
+  }
+}
+
+/* ======================================================================
+   STOPKA
+   ====================================================================== */
+.g5-stopka {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+.g5-stopka-slonce {
+  position: absolute;
+  top: clamp(2.5rem, 5vw, 4.5rem);
+  right: calc(-1 * clamp(4rem, 7vw, 8rem));
+  width: clamp(10rem, 22vw, 20rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+/* Na telefonie słońce schodzi niżej, obok krótszych linii kursywy, żeby nie zasłaniać hasła */
+@media (max-width: 40rem) {
+  .g5-stopka-slonce {
+    top: 6.5rem;
+    right: -3rem;
+    width: 9rem;
+  }
+}
+.w5 .stopka-w {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+.g5-stopka-haslo {
+  max-width: 11ch;
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  border-bottom: 1px solid rgb(252 249 243 / 0.18);
+  font-family: var(--kroj-tytul);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(3rem, 0.8rem + 7.6vw, 9.5rem);
+  line-height: 0.93;
+  letter-spacing: -0.04em;
+  color: var(--biel-ciepla);
+}
+.g5-stopka-haslo span,
+.g5-stopka-haslo em {
+  display: block;
+}
+.g5-stopka-haslo em {
+  font-weight: 340;
+}
+.g5-stopka-siatka {
+  display: grid;
+  gap: 2.5rem;
+}
+.w5 .stopka-kolumna h2 {
+  font-family: var(--kroj);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--granat-200);
+}
+.w5 .stopka-dol {
+  color: var(--granat-200);
+}
+@media (min-width: 62rem) {
+  .g5-stopka-siatka {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+  .w5 .stopka-dol {
+    grid-column: auto;
+  }
+}
+
+/* ======================================================================
+   RUCH: spokojne wejścia; przy ograniczonym ruchu wszystko stoi
+   ====================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .js .w5 [data-pokaz],
+  .w5.js [data-pokaz] {
+    translate: 0 2.25rem;
+    transition-duration: 1.1s;
+  }
+  .w5.js [data-pokaz].widac {
+    translate: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g5-slonce {
+    translate: none;
+  }
+  .g5-hero-slonce,
+  .g5-hero-slonce > span,
+  .w5 .s-wstep::before {
+    animation: none;
+  }
+}
+
+/* Kontakt: formularz stoi zaraz pod wstępem, bez podwójnego odstępu */
+.w5 .s-wstep + .s-formularz-kontakt {
+  padding-top: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+/* Skróty wdrożeń: kafle ze zdjęciem w pierwszym rzędzie, bez zdjęcia pod nimi (kolejność w kodzie bez zmian) */
+.w5 .realizacje-skrot .realizacja-kafel.ma-obraz {
+  order: -1;
+}

@@ -1,0 +1,34 @@
+---
+import type { Kanaly } from '../../tresc/typy.ts';
+import { sierotki as t } from '../narzedzia.ts';
+
+interface Props {
+  s: Kanaly;
+  w: number;
+}
+const { s } = Astro.props;
+---
+<section class:list={['s', 's-kanaly', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <header class="s-glowka">
+      <h2 class="s-tytul">{t(s.tytul)}</h2>
+    </header>
+    <dl class="kanaly">
+      {
+        s.kanaly.map((k) => (
+          <div class="kanal">
+            <dt>{k.etykieta}</dt>
+            {k.teksty?.map((x) => <dd>{x}</dd>)}
+            {k.linki?.map((l) => (
+              <dd>
+                <a class="link" href={l.href} rel="noopener">
+                  {l.tekst}
+                </a>
+              </dd>
+            ))}
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

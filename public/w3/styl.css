@@ -1,0 +1,2056 @@
+/* Propozycja 3 „Przepływ”.
+   Jedna linia prowadzi przez całą stronę, tak jak towar płynie przez dobrze ułożony magazyn.
+   Na stronie głównej linia biegnie w wąskiej lewej „szynie”; każda sekcja to stacja z numerem,
+   a rude słońce jedzie po linii razem z czytelnikiem (public/w3/skrypt.js ustawia --postep).
+   Na podstronach ten sam motyw w mniejszej skali: linia i słońce przy tytule, kroki jako stacje,
+   karty z cienką lewą linią zamiast ramek, a na końcu horyzont nad wodą ze słońcem.
+   Klasy strony głównej mają przedrostek .g3-, wspólne elementy propozycji .w3-. */
+
+/* ---------- Zmienne propozycji ---------- */
+.w3 {
+  --szer3: 80rem;
+  /* Szyna: szerokość lewej kolumny z linią i odległość linii od lewej krawędzi szyny */
+  --szyna: 8rem;
+  --os: 4rem;
+  /* Położenie linii liczone od lewej krawędzi pełnej szerokości strony */
+  --linia-x: calc(max(0px, (100% - var(--szer3) - 2 * var(--margines)) / 2) + var(--margines) + var(--os));
+  --odstep3: clamp(4.5rem, 3rem + 5vw, 8rem);
+  --r3: 1.25rem;
+  /* Pierwszy ekran: środek dużego słońca, od którego zaczyna się linia */
+  --tor-gora: 5.25rem;
+  --duze: 6rem;
+  /* Zamknięcie: wysokość wody i promień słońca nad horyzontem */
+  --woda-h: clamp(3.5rem, 7vw, 6rem);
+  --woda-dol: clamp(1.25rem, 3vw, 2.5rem);
+  --slonce-r: clamp(4.5rem, 8vw, 7.5rem);
+  --poswiata: 0 0 0 0.4rem rgb(255 197 173 / 0.55), 0 0 1.75rem 0.5rem rgb(255 197 173 / 0.55);
+}
+@media (max-width: 61.99rem) {
+  .w3 {
+    --szyna: 1.5rem;
+    --os: -0.5rem;
+    --tor-gora: 2.75rem;
+    --duze: 2.5rem;
+  }
+}
+@media (max-width: 47.99rem) {
+  .w3 {
+    /* Na telefonie linia biegnie 1 rem od lewej krawędzi ekranu */
+    --szyna: calc(2.25rem - var(--margines));
+    --os: calc(1rem - var(--margines));
+    --tor-gora: 2.25rem;
+    --duze: 2rem;
+  }
+}
+
+/* ---------- Nagłówek: prosty, z cienką rudą linią postępu u dołu ---------- */
+.w3 .naglowek {
+  background: color-mix(in srgb, var(--biel-ciepla) 92%, transparent);
+  box-shadow: 0 1px 0 var(--granat-200);
+}
+.w3 .naglowek.przewiniety {
+  box-shadow: 0 1px 0 var(--granat-200);
+}
+.w3-postep {
+  position: fixed;
+  top: calc(var(--naglowek-wys) - 2px);
+  left: 0;
+  right: 0;
+  z-index: 51;
+  height: 2px;
+  background: var(--rudy-500);
+  transform-origin: 0 50%;
+  scale: var(--postep-strony, 0) 1;
+  pointer-events: none;
+}
+.menu-otwarte .w3-postep {
+  display: none;
+}
+.w3 .menu-lista a {
+  position: relative;
+}
+/* Aktywna pozycja menu: mała stacja pod napisem */
+@media (min-width: 62rem) {
+  .w3 .menu-lista .aktywny > a::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.1rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--rudy-500);
+    translate: -50% 0;
+  }
+}
+
+/* ---------- Stopka ---------- */
+.w3 .stopka-haslo::before {
+  content: '';
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 1.5rem 0.25rem rgb(210 89 34 / 0.45);
+}
+.w3 .stopka-kolumna h2 {
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+/* =====================================================================
+   STRONA GŁÓWNA
+   ===================================================================== */
+
+/* ---------- Trasa: linia przez całą stronę ---------- */
+.g3-trasa {
+  position: relative;
+}
+/* Rudy odcinek i jadące słońce. Linia zaczyna się w środku dużego słońca, a kończy na horyzoncie. */
+.g3-tor {
+  position: absolute;
+  left: calc(var(--linia-x) - 1px);
+  top: var(--tor-gora);
+  bottom: calc(var(--woda-h) + var(--woda-dol));
+  z-index: 4;
+  width: 2px;
+  pointer-events: none;
+}
+.g3-tor-postep {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(var(--postep, 0) * 100%);
+  background: var(--rudy-500);
+}
+.g3-tor-slonce {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--postep, 0) * 100%);
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: var(--poswiata);
+  translate: -50% -50%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.jedzie .g3-tor-slonce {
+  opacity: 1;
+}
+@media (max-width: 61.99rem) {
+  .g3-tor-slonce {
+    width: 1.1rem;
+    height: 1.1rem;
+    box-shadow: 0 0 0 0.25rem rgb(255 197 173 / 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g3-tor-postep,
+  .g3-tor-slonce {
+    display: none;
+  }
+}
+
+/* ---------- Odcinek trasy (każda sekcja strony głównej) ---------- */
+.g3-odc {
+  --tlo3: var(--biel-ciepla);
+  --linia-trasy: var(--granat-200);
+  --kolo-obrys: var(--granat-500);
+  --nr-kolor: var(--granat-500);
+  --nr-zapalony: var(--rudy-500);
+  --stacja-y: calc(var(--odstep3) + 1.5rem);
+  position: relative;
+  padding-block: var(--odstep3);
+  background: var(--tlo3);
+  color: var(--tekst);
+}
+/* Odcinek linii w kolorze dopasowanym do tła sekcji */
+.g3-odc::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--linia-x) - 1px);
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  background: var(--linia-trasy);
+}
+.g3-ton-biel {
+  --tlo3: var(--biel);
+}
+.g3-ton-granat {
+  --tlo3: var(--granat-800);
+  --linia-trasy: rgb(200 210 222 / 0.32);
+  --kolo-obrys: var(--granat-200);
+  --nr-kolor: var(--granat-200);
+  --nr-zapalony: var(--rudy-200);
+}
+.g3-ton-rudy {
+  --tlo3: var(--rudy-500);
+  --tekst: var(--biel-ciepla);
+  --linia-trasy: rgb(85 27 7 / 0.35);
+  --kolo-obrys: var(--rudy-900);
+  --nr-kolor: var(--rudy-900);
+  --nr-zapalony: var(--biel-ciepla);
+}
+.g3-ton-zielony {
+  --tlo3: var(--zielen-50);
+  --linia-trasy: var(--zielen-200);
+  --kolo-obrys: var(--zielen-700);
+  --nr-kolor: var(--zielen-700);
+}
+
+/* Szyna przy sekcji: kółko stacji i numer, który jedzie razem ze słońcem */
+.g3-szyna {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(max(0px, (100% - var(--szer3) - 2 * var(--margines)) / 2) + var(--margines));
+  z-index: 5;
+  width: var(--szyna);
+  pointer-events: none;
+}
+.g3-kolo {
+  position: absolute;
+  left: var(--os);
+  top: var(--stacja-y);
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--kolo-obrys);
+  border-radius: 50%;
+  background: var(--tlo3);
+  translate: -50% -50%;
+  transition:
+    background-color 0.5s,
+    border-color 0.5s,
+    box-shadow 0.5s,
+    scale 0.5s var(--ruch);
+}
+.zapalona .g3-kolo {
+  border-color: var(--rudy-500);
+  background: var(--rudy-500);
+  box-shadow: 0 0 0 0.3rem rgb(255 197 173 / 0.5);
+  scale: 1.15;
+}
+.g3-ton-rudy.zapalona .g3-kolo {
+  border-color: var(--biel-ciepla);
+  background: var(--biel-ciepla);
+}
+/* Punkt pomiarowy (kalkulator): pierścień z kropką */
+.g3-kolo-pomiar {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-color: var(--rudy-500);
+  background: radial-gradient(circle, var(--rudy-500) 0 26%, var(--tlo3) 30%);
+}
+.g3-nr {
+  position: sticky;
+  top: calc(50vh - 0.5em);
+  display: block;
+  width: calc(var(--os) - 1.1rem);
+  margin-top: calc(var(--stacja-y) - 0.5em);
+  font-weight: 900;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--nr-kolor);
+  transition: color 0.5s;
+}
+.zapalona .g3-nr {
+  color: var(--nr-zapalony);
+}
+/* Numer stacji w treści: tylko na węższych ekranach, gdzie szyna to sama linia */
+.g3-nr-m {
+  display: none;
+}
+@media (max-width: 61.99rem) {
+  .g3-nr {
+    display: none;
+  }
+  .g3-kolo {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  .g3-kolo-pomiar {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .w3 .g3-odc {
+    --stacja-y: calc(var(--odstep3) + 0.5rem);
+  }
+  .g3-nr-m {
+    display: block;
+    font-weight: 900;
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--nr-kolor);
+  }
+  .zapalona .g3-nr-m {
+    color: var(--nr-zapalony);
+  }
+  .g3-ton-rudy .g3-nr-m,
+  .g3-ton-rudy.zapalona .g3-nr-m {
+    color: var(--biel-ciepla);
+  }
+}
+
+/* Zawartość sekcji: na prawo od szyny */
+.g3-w {
+  position: relative;
+  z-index: 2;
+  max-width: calc(var(--szer3) + 2 * var(--margines));
+  margin-inline: auto;
+  padding-left: calc(var(--margines) + var(--szyna));
+  padding-right: var(--margines);
+}
+.g3-glowka {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 52rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.g3-tytul {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.g3-lead {
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  color: var(--tekst-2);
+}
+.g3-stopka {
+  max-width: 46rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  color: var(--tekst-2);
+}
+.g3-ton-granat .nadtytul {
+  color: var(--rudy-200);
+}
+
+/* Gałąź: krótka pozioma kreska od linii do elementu (przystanek) */
+.g3-galaz {
+  position: relative;
+  --galaz-y: 1rem;
+}
+.g3-galaz::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * (var(--szyna) - var(--os)));
+  top: var(--galaz-y);
+  width: calc(var(--szyna) - var(--os) - 1rem);
+  height: 2px;
+  background: var(--linia-trasy);
+  transform-origin: 0 50%;
+  transition:
+    background-color 0.6s 0.3s,
+    scale 0.7s var(--ruch);
+}
+.g3-galaz::after {
+  content: '';
+  position: absolute;
+  left: calc(-1 * (var(--szyna) - var(--os)));
+  top: var(--galaz-y);
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--kolo-obrys);
+  translate: -50% calc(-50% + 1px);
+  transition: background-color 0.6s 0.3s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .g3-galaz:not(.widac)::before {
+    scale: 0 1;
+  }
+  .g3-galaz.widac::before,
+  .g3-galaz.widac::after {
+    background: var(--rudy-500);
+  }
+}
+@media (max-width: 61.99rem) {
+  .g3-galaz::before {
+    width: calc(var(--szyna) - var(--os) - 0.4rem);
+  }
+}
+
+/* ---------- Start: pierwszy ekran ---------- */
+.g3-hero {
+  padding-block: 0 clamp(1.25rem, 3vw, 2rem);
+}
+.g3-hero::before {
+  top: var(--tor-gora);
+}
+.g3-slonce-duze {
+  position: absolute;
+  left: calc(var(--os) - var(--duze) / 2);
+  top: calc(var(--tor-gora) - var(--duze) / 2);
+  width: var(--duze);
+  height: var(--duze);
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0 0.6rem rgb(255 197 173 / 0.35), 0 0 3rem 0.75rem rgb(255 197 173 / 0.6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .g3-slonce-duze {
+    animation: g3-wschod 1.4s var(--ruch) both;
+  }
+  .g3-hero::before {
+    animation: g3-linia 1.6s 0.4s var(--ruch) both;
+    transform-origin: 50% 0;
+  }
+}
+@keyframes g3-wschod {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+@keyframes g3-linia {
+  from {
+    scale: 1 0;
+  }
+}
+.g3-hero-w {
+  padding-top: calc(var(--tor-gora) - 0.8rem);
+}
+.g3-haslo {
+  font-weight: 600;
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.375rem);
+  line-height: 1.6rem;
+  color: var(--rudy-700);
+}
+.g3-hero h1 {
+  max-width: 14em;
+  margin-top: clamp(0.5rem, 1.5vw, 1rem);
+  font-size: clamp(2.4rem, 1rem + 4.6vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.g3-hero-dol {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+.g3-hero-tekst {
+  display: grid;
+  gap: 1.5rem;
+  align-content: end;
+  justify-items: start;
+}
+.g3-hero-lead {
+  max-width: 34rem;
+  font-size: clamp(1rem, 0.95rem + 0.35vw, 1.25rem);
+  color: var(--granat-500);
+}
+.g3-hero-film {
+  position: relative;
+}
+.g3-hero-film video {
+  width: 100%;
+  aspect-ratio: 1.9 / 1;
+  border-radius: var(--r3);
+  object-fit: cover;
+  object-position: 50% 62%;
+  background: var(--granat-800);
+}
+.g3-logotypy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--granat-200);
+}
+.g3-logotypy img {
+  width: auto;
+  height: clamp(1.3rem, 2.2vw, 1.75rem);
+  max-width: 7.5rem;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+.g3-logotypy img:hover {
+  filter: none;
+  opacity: 1;
+}
+@media (min-width: 62rem) {
+  .g3-hero-dol {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    align-items: stretch;
+  }
+  .g3-hero-tekst {
+    align-content: space-between;
+  }
+}
+@media (max-width: 61.99rem) {
+  /* Na telefonie film zaraz pod tytułem, żeby był widoczny bez przewijania */
+  .g3-hero-film {
+    order: -1;
+  }
+  .g3-hero-film video {
+    aspect-ratio: 2.3 / 1;
+  }
+  .g3-hero .przyciski {
+    display: grid;
+    width: 100%;
+    gap: 0.6rem;
+  }
+  .g3-hero .przycisk {
+    min-height: 3rem;
+  }
+  .g3-hero-tekst {
+    gap: 1.1rem;
+  }
+}
+@media (max-width: 40rem) {
+  .g3-logotypy {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+  }
+}
+
+/* ---------- 01: sytuacja klienta ---------- */
+.g3-problemy {
+  --tlo3: var(--biel);
+}
+.g3-przystanki li {
+  --galaz-y: calc(1.75rem + 0.75em);
+  display: grid;
+  gap: 0.5rem 3rem;
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--granat-200);
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+}
+.g3-przystanki li:last-child {
+  border-bottom: 1px solid var(--granat-200);
+}
+.g3-przystanki h3 {
+  font-size: 1em;
+  line-height: 1.15;
+}
+.g3-przystanki p {
+  max-width: 38rem;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  color: var(--granat-500);
+}
+.g3-przedpo {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: var(--r3);
+  background: var(--biel-ciepla);
+}
+.g3-przedpo .przedpo {
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+}
+@media (min-width: 48rem) {
+  .g3-przystanki li {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: baseline;
+  }
+}
+
+/* ---------- 02: oś strony (granat) ---------- */
+.g3-metoda {
+  --stacja-y: calc(var(--odstep3) + clamp(1.4rem, 0.6rem + 3vw, 3.4rem));
+  padding-bottom: calc(var(--odstep3) * 1.15);
+}
+.g3-metoda-glowka {
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+.g3-metoda-glowka h2 {
+  font-size: clamp(2.6rem, 0.9rem + 6.4vw, 6.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.g3-metoda-lead {
+  max-width: 44rem;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  color: var(--granat-200);
+}
+.g3-metoda-kroki {
+  --kroki-gap: clamp(2rem, 4vw, 3.5rem);
+  position: relative;
+  display: grid;
+  gap: var(--kroki-gap);
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.g3-metoda-kroki li {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.g3-metoda-nr {
+  font-weight: 900;
+  font-size: clamp(2.75rem, 1.8rem + 3vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--rudy-200);
+}
+.g3-metoda-kroki h3 {
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+}
+.g3-metoda-kroki p {
+  max-width: 24rem;
+  color: var(--granat-200);
+}
+.g3-metoda-stacja {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--rudy-500);
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0 0.35rem rgb(255 197 173 / 0.25);
+  translate: -50% -50%;
+  transition:
+    background-color 0.5s,
+    box-shadow 0.5s;
+  transition-delay: calc(var(--i, 0) * 0.45s + 0.5s);
+}
+/* Na komputerze linia skręca w poziom: wychodzi z szyny i łączy trzy stacje */
+@media (min-width: 62rem) {
+  .g3-metoda-kroki {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 3.25rem;
+  }
+  .g3-metoda-kroki::before,
+  .g3-metoda-kroki::after {
+    content: '';
+    position: absolute;
+    left: calc(-1 * (var(--szyna) - var(--os)));
+    right: 0;
+    top: 0.75rem;
+    height: 2px;
+    background: rgb(200 210 222 / 0.32);
+  }
+  .g3-metoda-kroki::after {
+    background: var(--rudy-500);
+    transform-origin: 0 50%;
+    transition: scale 1.8s var(--ruch) 0.2s;
+  }
+  .g3-metoda-stacja {
+    left: 0.75rem;
+    top: -2.5rem;
+  }
+  .g3-metoda-kroki li:not(:last-child)::after {
+    content: '▸';
+    position: absolute;
+    top: -2.5rem;
+    right: calc(var(--kroki-gap) / -2);
+    padding-inline: 0.3rem;
+    background: var(--granat-800);
+    color: var(--rudy-200);
+    font-size: 1.6rem;
+    line-height: 1;
+    translate: 50% -55%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .g3-metoda-kroki:not(.widac)::after {
+    scale: 0 1;
+  }
+  .js .g3-metoda-kroki:not(.widac) .g3-metoda-stacja {
+    background: var(--granat-800);
+    box-shadow: none;
+  }
+}
+/* Na węższych ekranach trzy kroki to stacje na głównej linii */
+@media (max-width: 61.99rem) {
+  .g3-metoda-stacja {
+    left: calc(-1 * (var(--szyna) - var(--os)));
+    top: 1.4rem;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
+/* ---------- 03: co zyskujesz ---------- */
+.g3-zyski-uklad {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+.g3-zysk {
+  --galaz-y: calc(1.75rem + 1.6rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem clamp(1rem, 2.5vw, 2rem);
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--granat-200);
+}
+.g3-zysk:last-child {
+  border-bottom: 1px solid var(--granat-200);
+}
+.g3-zysk-nr {
+  min-width: 2.1ch;
+  font-weight: 900;
+  font-size: clamp(2.75rem, 2rem + 2.5vw, 4.25rem);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: var(--rudy-500);
+}
+.g3-zysk-tresc {
+  display: grid;
+  gap: 0.5rem;
+}
+.g3-zysk-zakladka {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--rudy-700);
+}
+.g3-zysk h3 {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+}
+.g3-zysk-tresc > p:last-child {
+  max-width: 34rem;
+  color: var(--granat-500);
+}
+.g3-zyski-film video {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r3);
+  object-fit: cover;
+  background: var(--granat-800);
+}
+@media (min-width: 62rem) {
+  .g3-zyski-uklad {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+  .g3-zyski-film {
+    position: sticky;
+    top: calc(var(--naglowek-wys) + 2rem);
+  }
+  .g3-zyski-film video {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* ---------- 04: technologia, cztery odcinki jednego przepływu ---------- */
+.g3-obszary {
+  --obszary-gap: clamp(1.25rem, 2.5vw, 2.25rem);
+  display: grid;
+  gap: var(--obszary-gap);
+}
+.g3-obszar {
+  display: grid;
+  gap: 1.1rem;
+  height: 100%;
+  text-decoration: none;
+}
+.g3-obszar figure {
+  position: relative;
+}
+.g3-kadr {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r3);
+  background: var(--granat-800);
+}
+.g3-kadr img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: scale 0.8s var(--ruch);
+}
+.g3-obszar:hover .g3-kadr img {
+  scale: 1.05;
+}
+/* Linia przepływu przechodzi za zdjęciami; między nimi rudy znak ▸ */
+.g3-obszar figure::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  z-index: -1;
+  left: 0;
+  right: calc(-1 * var(--obszary-gap));
+  height: 2px;
+  background: var(--granat-200);
+}
+.g3-obszary li:first-child figure::before {
+  left: calc(-1 * (var(--szyna) - var(--os)));
+}
+.g3-obszary li:last-child figure::before {
+  right: 0;
+}
+.g3-obszar-tresc {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.g3-obszar-tresc h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  transition: color 0.3s;
+}
+.g3-obszar-tresc h3::after {
+  content: '→';
+  color: var(--rudy-500);
+  transition: translate 0.3s var(--ruch);
+}
+.g3-obszar:hover h3 {
+  color: var(--rudy-700);
+}
+.g3-obszar:hover h3::after {
+  translate: 0.3rem 0;
+}
+.g3-obszar-tresc p {
+  font-size: 1rem;
+  color: var(--granat-500);
+}
+.g3-technologie-stopka {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  font-weight: 500;
+}
+@media (min-width: 62rem) {
+  .g3-obszary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .g3-obszary li:not(:last-child) figure::after {
+    content: '▸';
+    position: absolute;
+    top: 50%;
+    right: calc(var(--obszary-gap) / -2);
+    color: var(--rudy-500);
+    font-size: 1.5rem;
+    line-height: 1;
+    translate: 50% -55%;
+  }
+}
+/* Telefon i tablet: zdjęcie z boku, każdy obszar odchodzi od głównej linii */
+@media (max-width: 61.99rem) {
+  .g3-obszar {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 1rem;
+    align-items: center;
+  }
+  .g3-obszar figure::before,
+  .g3-obszary li:first-child figure::before,
+  .g3-obszary li:last-child figure::before {
+    left: calc(-1 * (var(--szyna) - var(--os)));
+    right: 100%;
+  }
+  .g3-obszar-tresc p {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---------- 05: efekt (jedyna sekcja w pełnym rudym) ---------- */
+.g3-efekt {
+  --stacja-y: calc(var(--odstep3) + clamp(1.3rem, 0.8rem + 2vw, 2.4rem));
+}
+.g3-efekt-glowka {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 60rem;
+}
+.g3-efekt h2 {
+  max-width: 15ch;
+  font-size: clamp(2.25rem, 1.2rem + 4vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--biel-ciepla);
+}
+/* Duży tekst (min. 24 px) na rudym: spełnia kontrast dla dużego tekstu */
+.g3-efekt-lead {
+  max-width: 44rem;
+  font-size: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--biel-ciepla);
+}
+.g3-efekt-uklad {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.g3-efekt-zdjecie img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r3);
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.g3-efekt-lista {
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: var(--r3);
+  background: var(--biel-ciepla);
+  color: var(--granat-800);
+}
+.g3-efekt-lista li {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem 0 1.1rem 2rem;
+}
+/* Trzy stacje na krótkiej pionowej linii */
+.g3-efekt-lista li::before {
+  content: '';
+  position: absolute;
+  left: 0.45rem;
+  top: 1.55rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  translate: -50% -50%;
+}
+.g3-efekt-lista li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.45rem - 1px);
+  top: 1.55rem;
+  bottom: -1.55rem;
+  width: 2px;
+  background: var(--rudy-200);
+}
+.g3-efekt-lista h3 {
+  font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+}
+.g3-efekt-lista p {
+  color: var(--granat-500);
+}
+@media (min-width: 62rem) {
+  .g3-efekt-uklad {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+/* ---------- 06: kalkulator, punkt pomiarowy ---------- */
+.g3-kalkulator {
+  --stacja-y: calc(var(--odstep3) + 0.6rem);
+}
+.w3 .kalk-form {
+  border: 0;
+  border-radius: var(--r3);
+  background: var(--biel);
+}
+.w3 .kalk-wynik {
+  border-radius: var(--r3);
+  align-content: start;
+}
+.w3 .kalk-wynik > :not(.g3-kalk-skala) {
+  position: relative;
+}
+.g3-kalk-skala {
+  --x-slonca: 0%;
+  position: relative;
+  justify-self: stretch;
+  height: 2.5rem;
+  margin: 0 0.9rem 0.75rem;
+}
+.g3-kalk-linia,
+.g3-kalk-przejechane {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2px;
+  translate: 0 -50%;
+}
+.g3-kalk-linia {
+  right: 0;
+  background: rgb(200 210 222 / 0.35);
+}
+.g3-kalk-przejechane {
+  width: var(--x-slonca);
+  background: var(--rudy-500);
+  transition: width 1.2s var(--ruch);
+}
+.g3-kalk-kreska {
+  position: absolute;
+  left: var(--x);
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid rgb(200 210 222 / 0.55);
+  border-radius: 50%;
+  background: var(--granat-800);
+  translate: -50% -50%;
+  transition:
+    background-color 0.5s,
+    border-color 0.5s;
+}
+.g3-kalk-slonce {
+  position: absolute;
+  left: var(--x-slonca);
+  top: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: var(--poswiata);
+  translate: -50% -50%;
+  opacity: 0.55;
+  scale: 0.75;
+  transition:
+    left 1.2s var(--ruch),
+    opacity 0.5s,
+    scale 0.5s var(--ruch);
+}
+/* Wynik: słońce przesuwa się po linii zależnie od potencjału */
+.kalk-wynik[data-poziom] .g3-kalk-slonce {
+  opacity: 1;
+  scale: 1;
+}
+.kalk-wynik[data-poziom] .g3-kalk-linia {
+  background: var(--rudy-200);
+}
+.kalk-wynik[data-poziom] .g3-kalk-kreska {
+  border-color: var(--rudy-200);
+  background: var(--rudy-50);
+}
+.kalk-wynik[data-poziom='umiarkowany'] .g3-kalk-skala,
+.kalk-wynik[data-poziom='duzy'] .g3-kalk-skala {
+  --x-slonca: 50%;
+}
+.kalk-wynik[data-poziom='wysoki'] .g3-kalk-skala {
+  --x-slonca: 100%;
+}
+
+/* ---------- 07: realizacje (granat) ---------- */
+.g3-realizacje {
+  --stacja-y: calc(var(--odstep3) + 0.6rem);
+}
+.g3-realizacje-lista {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+.g3-realizacja {
+  --galaz-y: 50%;
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+}
+.g3-realizacja figure {
+  position: relative;
+}
+.g3-realizacja img {
+  width: 100%;
+  border-radius: var(--r3);
+}
+.g3-realizacja-tresc {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+}
+/* Ruda kreska nad liczbą */
+.g3-realizacja-tresc::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 3rem;
+  height: 3px;
+  background: var(--rudy-500);
+}
+.g3-realizacja-liczba {
+  font-weight: 900;
+  font-size: clamp(2.5rem, 1.6rem + 2.8vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--biel-ciepla);
+}
+.g3-realizacja-opis {
+  max-width: 26rem;
+  font-size: 1.125rem;
+  color: var(--granat-200);
+}
+.g3-realizacje-link {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-color: var(--granat-500);
+  color: var(--biel-ciepla);
+}
+.g3-realizacje-link:hover {
+  border-color: var(--biel-ciepla);
+}
+@media (min-width: 62rem) {
+  .g3-realizacja {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+  }
+}
+
+/* ---------- 08: dla kogo ma sens (zielona). Linia rozwidla się na dwie gałęzie ---------- */
+.g3-pasuje {
+  --stacja-y: var(--odstep3);
+  --g: clamp(1.25rem, 3vw, 2.5rem);
+}
+.g3-widelki {
+  position: relative;
+  height: 3.25rem;
+}
+/* Szara gałąź do „Raczej nie” (dłuższa), zielona do „Ma sens” rysowana na niej */
+.g3-widelki::before,
+.g3-widelki::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: calc(-1 * (var(--szyna) - var(--os)));
+  height: 100%;
+  border: 2px solid var(--granat-500);
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 1.5rem;
+}
+.g3-widelki::before {
+  width: calc(var(--szyna) - var(--os) + 75% + var(--g) / 4 + 1px);
+}
+.g3-widelki::after {
+  width: calc(var(--szyna) - var(--os) + 25% - var(--g) / 4 + 1px);
+  border-color: var(--zielen-500);
+}
+.g3-listy {
+  display: grid;
+  gap: var(--g);
+}
+.g3-lista {
+  position: relative;
+  border-top: 3px solid var(--zielen-500);
+  background: var(--biel);
+}
+.g3-lista.lista-nie {
+  border-top-color: var(--granat-500);
+}
+.g3-lista-tytul {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+.g3-trzy {
+  --galaz-y: clamp(2rem, 3vw, 3rem);
+  display: grid;
+  gap: 1.75rem;
+  margin-top: var(--g);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: var(--r3);
+  background: var(--zielen-900);
+  color: var(--biel-ciepla);
+}
+.g3-trzy::before,
+.g3-trzy::after {
+  background: var(--zielen-500);
+}
+.g3-trzy-wstep {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.g3-trzy-lista {
+  display: grid;
+  gap: 1.25rem 2rem;
+  counter-reset: trzy;
+}
+.g3-trzy-lista li {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding-top: 1.1rem;
+  background:
+    linear-gradient(var(--rudy-500), var(--rudy-500)) 0 0 / 3rem 3px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.22)) 0 1px / 100% 1px no-repeat;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  counter-increment: trzy;
+}
+.g3-trzy-lista li::before {
+  content: counter(trzy);
+  font-weight: 900;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--zielen-200);
+}
+.g3-trzy-dol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.g3-trzy-stopka {
+  max-width: 34rem;
+  color: var(--zielen-200);
+}
+@media (min-width: 48rem) {
+  .g3-listy {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .g3-trzy-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 61.99rem) {
+  .g3-widelki {
+    display: none;
+  }
+  .g3-pasuje .g3-nr-m {
+    margin-bottom: 1rem;
+  }
+  /* Każda lista ma własną gałąź od głównej linii */
+  .g3-lista::after {
+    content: '';
+    position: absolute;
+    left: calc(-1 * (var(--szyna) - var(--os)));
+    top: 2rem;
+    width: calc(var(--szyna) - var(--os));
+    height: 2px;
+    background: var(--zielen-500);
+  }
+  .g3-lista.lista-nie::after {
+    background: var(--granat-500);
+  }
+}
+@media (min-width: 48rem) and (max-width: 61.99rem) {
+  .g3-lista.lista-nie::after {
+    display: none;
+  }
+}
+
+/* ---------- 09: pięć kroków ---------- */
+.g3-pas video {
+  width: 100%;
+  aspect-ratio: 3.2 / 1;
+  border-radius: var(--r3);
+  object-fit: cover;
+  object-position: 50% 78%;
+  background: var(--granat-800);
+}
+.g3-kroki-lista {
+  --kroki-gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  position: relative;
+  display: grid;
+  gap: 2rem var(--kroki-gap);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.g3-kroki-lista li {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.g3-krok-stacja {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--granat-500);
+  border-radius: 50%;
+  background: var(--rudy-500);
+  border-color: var(--rudy-500);
+  translate: -50% -50%;
+  transition:
+    background-color 0.5s,
+    border-color 0.5s;
+  transition-delay: calc(var(--i, 0) * 0.35s + 0.4s);
+}
+/* Słońce na pierwszej stacji */
+.g3-kroki-lista li:first-child .g3-krok-stacja {
+  width: 2rem;
+  height: 2rem;
+  border-color: var(--rudy-500);
+  background: var(--rudy-500);
+  box-shadow: var(--poswiata);
+}
+.g3-krok-nr {
+  font-weight: 900;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--granat-800);
+}
+.g3-kroki-lista h3 {
+  font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+}
+.g3-kroki-lista p {
+  color: var(--granat-500);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .g3-kroki-lista:not(.widac) li:not(:first-child) .g3-krok-stacja {
+    border-color: var(--granat-500);
+    background: var(--biel);
+  }
+  .js .g3-kroki-lista:not(.widac)::after {
+    scale: 0 1;
+  }
+}
+@media (min-width: 62rem) {
+  .g3-kroki-lista {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-top: 3.5rem;
+  }
+  .g3-kroki-lista::before,
+  .g3-kroki-lista::after {
+    content: '';
+    position: absolute;
+    left: calc(-1 * (var(--szyna) - var(--os)));
+    right: 0;
+    top: 1rem;
+    height: 2px;
+    background: var(--granat-200);
+  }
+  .g3-kroki-lista::after {
+    background: var(--rudy-500);
+    transform-origin: 0 50%;
+    transition: scale 2s var(--ruch) 0.2s;
+  }
+  .g3-krok-stacja {
+    left: 1rem;
+    top: -2.5rem;
+  }
+}
+@media (max-width: 61.99rem) {
+  .g3-krok-stacja {
+    left: calc(-1 * (var(--szyna) - var(--os)));
+    top: 0.9rem;
+  }
+  .g3-kroki-lista li:first-child .g3-krok-stacja {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+}
+
+/* ---------- 10: pytania ---------- */
+.g3-faq-uklad {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+.g3-faq-link {
+  margin-top: 1.75rem;
+}
+.g3-faq-bok {
+  position: relative;
+  overflow: hidden;
+  padding-top: 5rem;
+  border-radius: var(--r3);
+}
+/* W ramce: małe słońce na linii horyzontu */
+.g3-faq-bok::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.75rem;
+  height: 1px;
+  background: rgb(200 210 222 / 0.32);
+}
+.g3-faq-bok-slonce {
+  position: absolute;
+  left: clamp(1.5rem, 3vw, 2.25rem);
+  top: 2.75rem;
+  width: 2.75rem;
+  height: 1.375rem;
+  border-radius: 999px 999px 0 0;
+  background: var(--rudy-500);
+  translate: 0 -100%;
+}
+@media (min-width: 62rem) {
+  .g3-faq-uklad {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: start;
+  }
+  .g3-faq-bok {
+    position: sticky;
+    top: calc(var(--naglowek-wys) + 2rem);
+  }
+}
+
+/* ---------- Pytania (strona główna i podstrony): znak jak stacja, zapala się po otwarciu ---------- */
+.w3 .faq-pytanie summary {
+  padding: 1.4rem 0;
+}
+.w3 .faq-znak {
+  border-width: 2px;
+}
+.w3 .faq-pytanie[open] .faq-znak {
+  box-shadow: 0 0 0 0.3rem rgb(255 197 173 / 0.5);
+}
+.w3 .faq-pytanie[open] h3 {
+  color: var(--akcent-mocny);
+}
+
+/* ---------- 11: zamknięcie (strona główna i podstrony) ---------- */
+.w3-zamkniecie {
+  /* Linia biegnie przy tekście, a słońce stoi w prawej części horyzontu, żeby nie zostawiać pustej połowy */
+  --linia-z: calc(max(0px, (100% - var(--szer) - 2 * var(--margines)) / 2) + var(--margines) + 0.6rem);
+  --slonce-x: 74%;
+  --slonce-r: clamp(5rem, 11vw, 10.5rem);
+  position: relative;
+  overflow: clip;
+  padding-top: var(--odstep3);
+  background: var(--biel);
+  color: var(--granat-800);
+}
+/* Na podstronach: linia od tytułu do horyzontu */
+.podstrona .w3-zamkniecie::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--linia-z) - 1px);
+  top: calc(var(--odstep3) + 0.5rem);
+  bottom: calc(var(--woda-h) + var(--woda-dol));
+  width: 2px;
+  background: var(--granat-200);
+}
+.podstrona .w3-zamkniecie::after {
+  content: '';
+  position: absolute;
+  left: var(--linia-z);
+  top: calc(var(--odstep3) + 0.5rem);
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--granat-500);
+  border-radius: 50%;
+  background: var(--biel);
+  translate: -50% -50%;
+}
+.w3-zamkniecie-w {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: calc(var(--szer) + 2 * var(--margines));
+  margin-inline: auto;
+  padding-left: calc(var(--margines) + 2.75rem);
+  padding-right: var(--margines);
+}
+.w3-zamkniecie h2 {
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 1.2rem + 5vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.w3-zamkniecie p {
+  max-width: 36rem;
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.3125rem);
+  color: var(--granat-500);
+}
+.w3-zamkniecie .przycisk {
+  margin-top: 0.5rem;
+}
+.w3-horyzont {
+  position: relative;
+  z-index: 5;
+  /* Ozdoba: nie może zasłaniać kliknięć w przycisk nad nią */
+  pointer-events: none;
+  margin-top: clamp(2rem, 5vw, 4rem);
+  padding-bottom: var(--woda-dol);
+}
+.w3-niebo {
+  position: relative;
+  height: var(--slonce-r);
+  overflow: hidden;
+}
+.w3-slonce {
+  position: absolute;
+  left: var(--slonce-x);
+  bottom: 0;
+  width: calc(2 * var(--slonce-r));
+  height: calc(2 * var(--slonce-r));
+  border-radius: 50%;
+  background: var(--rudy-500);
+  translate: -50% 50%;
+}
+/* Woda: wzór z księgi znaku, ścieżka światła dokładnie pod słońcem; dalej w bok same linie */
+.w3-morze {
+  --wsvg: calc(var(--slonce-r) * 10);
+  position: relative;
+  height: var(--woda-h);
+  overflow: hidden;
+  border-top: 1px solid var(--granat-800);
+  color: var(--granat-800);
+}
+.w3-woda,
+.w3-pasy {
+  position: absolute;
+  top: 0;
+  max-width: none;
+  height: 100%;
+  fill: currentColor;
+}
+.w3-woda {
+  left: calc(var(--slonce-x) - var(--wsvg) / 2);
+  width: var(--wsvg);
+}
+.w3-pasy-l {
+  left: 0;
+  width: max(0px, calc(var(--slonce-x) - var(--wsvg) / 2 + 1px));
+}
+.w3-pasy-p {
+  left: calc(var(--slonce-x) + var(--wsvg) / 2 - 1px);
+  width: calc(100% - var(--slonce-x) - var(--wsvg) / 2 + 1px);
+}
+/* Na szerokim ekranie słońce wschodzi obok przycisku, w wolnej prawej części sekcji */
+@media (min-width: 75rem) {
+  .w3-horyzont {
+    margin-top: calc(var(--slonce-r) * -0.7);
+  }
+}
+/* Słońce wschodzi, gdy dojeżdżasz do końca trasy */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .w3-slonce {
+      animation: w3-wschod linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+@keyframes w3-wschod {
+  from {
+    translate: -50% 95%;
+  }
+  to {
+    translate: -50% 50%;
+  }
+}
+/* Na stronie głównej: koniec głównej linii, słońce stoi na niej */
+.g3-final {
+  --stacja-y: calc(var(--odstep3) + 1.5rem);
+  padding-bottom: 0;
+  background: var(--biel);
+}
+.g3-final::before {
+  bottom: calc(var(--woda-h) + var(--woda-dol));
+}
+.g3-final .w3-zamkniecie-w {
+  max-width: calc(var(--szer3) + 2 * var(--margines));
+  padding-left: calc(var(--margines) + var(--szyna));
+}
+@media (max-width: 47.99rem) {
+  /* Na telefonie słońce stoi w całości po prawej stronie, nic go nie ucina */
+  .w3-zamkniecie {
+    --slonce-r: 3.5rem;
+    --slonce-x: 72%;
+  }
+  .podstrona .w3-zamkniecie {
+    --linia-z: 1rem;
+  }
+  .w3-zamkniecie-w {
+    padding-left: 2.25rem;
+  }
+}
+
+/* =====================================================================
+   PODSTRONY
+   ===================================================================== */
+
+/* ---------- Wstęp: linia i słońce przy tytule ---------- */
+.w3 .s-wstep {
+  background: var(--biel-ciepla);
+}
+.w3 .wstep-tresc {
+  position: relative;
+  padding-left: 2.75rem;
+}
+.w3 .wstep-tresc::before {
+  content: '';
+  position: absolute;
+  left: calc(0.6rem - 1px);
+  top: 0.4rem;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--rudy-500), var(--granat-200) 40%);
+}
+.w3 .wstep-tytul {
+  position: relative;
+  font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.w3 .wstep-tytul::before {
+  content: '';
+  position: absolute;
+  left: calc(-2.75rem + 0.6rem);
+  top: 0.52em;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: var(--poswiata);
+  translate: -50% -50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .w3 .wstep-tytul::before {
+    animation: g3-wschod 1.2s var(--ruch) both;
+  }
+  .w3 .wstep-tresc::before {
+    animation: g3-linia 1.4s 0.3s var(--ruch) both;
+    transform-origin: 50% 0;
+  }
+}
+.w3 .wstep-obraz img {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r3);
+}
+/* Polityka prywatności: tytuł ma tę samą linię i słońce co wstęp innych podstron, więc potrzebuje miejsca po lewej */
+.w3 .s-prawne > .s-w {
+  position: relative;
+  padding-left: calc(var(--margines) + 2.75rem);
+}
+.w3 .s-prawne > .s-w::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--margines) + 0.6rem - 1px);
+  top: 0.4rem;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--rudy-500), var(--granat-200) 40%);
+}
+/* Kotwice pod tytułem: przystanki połączone strzałką */
+.w3 .kotwice {
+  gap: 0.25rem 0;
+}
+.w3 .kotwice li {
+  display: flex;
+  align-items: center;
+}
+.w3 .kotwice li + li::before {
+  content: '▸';
+  padding-inline: 0.15rem;
+  color: var(--rudy-500);
+}
+.w3 .kotwice a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: var(--r-maly);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--granat-200);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+.w3 .kotwice a:hover {
+  background: var(--rudy-50);
+  text-decoration-color: var(--rudy-500);
+}
+
+/* Kadry z filmów klientów: szerszy kadr niż w bazie, żeby wypalone napisy na dole nie wchodziły w obraz */
+.w3 img.kadr-napisy {
+  aspect-ratio: 2.4 / 1;
+}
+
+/* ---------- Nagłówek sekcji podstrony ---------- */
+.w3 .s-tytul {
+  font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+.w3 .s-media img,
+.w3 .s-media video,
+.w3 .galeria img,
+.w3 .zespol-filmy video {
+  border-radius: var(--r3);
+}
+
+/* ---------- Karty: cienka lewa linia ze stacją zamiast ramki ---------- */
+.w3 .karty {
+  gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
+}
+.w3 .karta {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.w3 .karta-tresc {
+  position: relative;
+  padding: 0.2rem 0 0.4rem 1.5rem;
+  border-left: 2px solid var(--linia);
+  transition: border-color 0.4s;
+}
+.w3 .karta-tresc::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0.95rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--tekst-2);
+  border-radius: 50%;
+  background: var(--tlo);
+  translate: -50% -50%;
+  transition:
+    background-color 0.5s,
+    border-color 0.5s;
+  transition-delay: calc(var(--i, 0) * 0.12s + 0.35s);
+}
+.w3 .karta:hover .karta-tresc {
+  border-left-color: var(--akcent);
+}
+.w3 .karta:hover .karta-tresc::before {
+  border-color: var(--akcent);
+  background: var(--akcent);
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .w3 .karta.widac .karta-tresc::before {
+    border-color: var(--akcent);
+    background: var(--akcent);
+  }
+}
+.w3 .karta-media {
+  margin-bottom: 1.25rem;
+}
+.w3 .karta-media img,
+.w3 .karta-media video {
+  border-radius: var(--r3);
+}
+.w3 .karta-tytul {
+  font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+}
+.w3 .karta-liczba {
+  font-size: clamp(2.5rem, 1.8rem + 2.5vw, 3.75rem);
+}
+@media (min-width: 62rem) {
+  .w3 .karty-4.z-mediami .karta-media {
+    margin: 0 1.5rem 0 0;
+  }
+}
+
+/* ---------- Łańcuch pojęć: stacje połączone linią ---------- */
+.w3 .lancuch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 0;
+  margin-bottom: 2.5rem;
+}
+.w3 .lancuch li,
+.w3 .ton-ciemny .lancuch li {
+  position: relative;
+  flex: 1 1 10rem;
+  display: block;
+  margin: 0;
+  padding: 1.75rem 1.25rem 0 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tekst);
+  font-weight: 600;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+}
+.w3 .lancuch li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--akcent);
+  border-radius: 50%;
+  background: var(--tlo);
+  translate: 0 -50%;
+}
+.w3 .lancuch li:first-child::before {
+  background: var(--akcent);
+  box-shadow: 0 0 0 0.3rem rgb(255 197 173 / 0.5);
+}
+.w3 .lancuch li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 0;
+  top: 0.5rem;
+  height: 2px;
+  margin: 0;
+  background: var(--linia);
+  color: transparent;
+  translate: 0 -50%;
+}
+/* Na telefonie łańcuch biegnie w dół: przy 3 i 5 przystankach dwie kolumny zostawiały wiszącą stację */
+@media (max-width: 47.99rem) {
+  .w3 .lancuch {
+    flex-direction: column;
+    gap: 0;
+  }
+  .w3 .lancuch li,
+  .w3 .ton-ciemny .lancuch li {
+    flex: none;
+    padding: 0 0 1.1rem 2rem;
+  }
+  .w3 .lancuch li::before {
+    top: 0.75em;
+  }
+  .w3 .lancuch li:not(:last-child)::after {
+    left: calc(0.5rem - 1px);
+    right: auto;
+    top: 0.75em;
+    width: 2px;
+    height: 100%;
+    translate: none;
+  }
+}
+
+/* ---------- Kroki: zawsze stacje na linii ---------- */
+.w3 .krok {
+  position: relative;
+}
+.w3 .krok-nr {
+  position: relative;
+  z-index: 1;
+  border: 2px solid var(--akcent);
+  background: var(--tlo);
+  color: var(--akcent-mocny);
+  font-weight: 900;
+  transition:
+    background-color 0.5s,
+    color 0.5s;
+  transition-delay: calc(var(--i, 0) * 0.15s + 0.4s);
+}
+/* Pierwszy krok to słońce */
+.w3 .krok:first-child .krok-nr {
+  background: var(--akcent);
+  color: var(--na-akcencie);
+  box-shadow: 0 0 0 0.35rem rgb(255 197 173 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .w3 .krok.widac .krok-nr {
+    background: var(--akcent);
+    color: var(--na-akcencie);
+  }
+}
+/* Pionowa linia między stacjami */
+.w3 .krok:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: calc(1.5rem - 1px);
+  top: 3rem;
+  bottom: -1.5rem;
+  width: 2px;
+  background: var(--linia);
+}
+.w3 .krok-tytul {
+  font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);
+}
+@media (min-width: 62rem) {
+  .w3 .s-kroki:not(.s-dwie) .krok::before {
+    display: none;
+  }
+  .w3 .s-kroki:not(.s-dwie) .krok:not(:last-child)::after {
+    left: 3rem;
+    right: -2rem;
+    height: 2px;
+    translate: 0 -1px;
+  }
+  .w3 .s-kroki:not(.s-dwie) .krok-tresc {
+    padding-right: 0.5rem;
+  }
+}
+
+/* ---------- Liczby: ruda kreska ---------- */
+.w3 .liczba {
+  position: relative;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--linia);
+}
+.w3 .liczba::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 3rem;
+  height: 3px;
+  background: var(--rudy-500);
+}
+
+/* ---------- Realizacje ---------- */
+.w3 .realizacja-media img {
+  border-radius: var(--r3);
+}
+.w3 .realizacja-tresc {
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--linia);
+}
+.w3 .realizacja + .realizacja {
+  position: relative;
+}
+.w3 .realizacja + .realizacja::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 3rem;
+  height: 3px;
+  background: var(--rudy-500);
+}
+.w3 .realizacja-kafel {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.w3 .realizacja-kafel .realizacja-media {
+  margin: 0 0 1rem;
+}
+.w3 .realizacja-kafel .realizacja-media img {
+  border-radius: var(--r3);
+}
+.w3 .realizacja-kafel > :not(.realizacja-media) {
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  border-left: 2px solid var(--linia);
+}
+/* Kafle bez zdjęcia idą na koniec siatki: zdjęcia stoją w jednym rzędzie, a reszta pod nimi, zamiast dziur między nimi */
+@media (min-width: 48rem) {
+  .w3 .realizacje-skrot .realizacja-kafel:not(.ma-obraz) {
+    order: 1;
+  }
+}
+
+/* ---------- Tabele: bez ramki, mocna linia na górze ---------- */
+.w3 .tabela-opis-sekcji {
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 62rem) {
+  .w3 .s-tabela:has(.tabela-parametry) .tabela-opis-sekcji {
+    margin-bottom: 0;
+  }
+}
+.w3 .tabela-ramka {
+  border: 0;
+  border-top: 2px solid var(--tekst);
+  border-radius: 0;
+  background: transparent;
+}
+.w3 .tabela tbody tr {
+  transition: background-color 0.2s;
+}
+.w3 .tabela tbody tr:hover {
+  background: color-mix(in srgb, var(--granat-200) 22%, transparent);
+}
+.w3 .tabela tbody tr:last-child > * {
+  border-bottom: 1px solid var(--linia);
+}
+
+/* Szeroka tabela porównania na telefonie przewija się w bok: cień przy krawędzi pokazuje, że jest dalsza część */
+.w3 .tabela-ramka:has(.tabela-porownanie) {
+  background:
+    linear-gradient(to right, var(--tlo) 40%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--tlo) 40%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--granat-800) 25%, transparent), transparent) left / 0.9rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--granat-800) 25%, transparent), transparent) right / 0.9rem 100% no-repeat scroll;
+}
+
+/* ---------- Pliki, ramki, osoby, kanały: lewa linia ---------- */
+.w3 .plik,
+.w3 .ramka,
+.w3 .osoba {
+  padding: 0.25rem 0 0.4rem 1.5rem;
+  border: 0;
+  border-left: 2px solid var(--linia);
+  border-radius: 0;
+  background: none;
+  transition: border-color 0.4s;
+}
+.w3 .plik:hover,
+.w3 .ramka:hover,
+.w3 .osoba:hover {
+  border-left-color: var(--akcent);
+}
+.w3 .kanal {
+  position: relative;
+  border-top: 1px solid var(--linia);
+}
+.w3 .kanal::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 3rem;
+  height: 3px;
+  background: var(--rudy-500);
+}
+
+/* ---------- Listy „tak / nie” ---------- */
+.w3 .lista {
+  border-radius: var(--r3);
+  border-top: 3px solid var(--linia);
+}
+.w3 .lista-tak {
+  border-top-color: var(--zielen-500);
+}
+.w3 .lista-nie {
+  border-top-color: var(--granat-500);
+}
+.w3 .lista-tytul {
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+}
+
+/* ---------- Kontakt: wstęp i formularz w jednym rzędzie (Podstrona.astro łączy je w .w3-wstep-formularz) ---------- */
+.w3 .s-formularz-kontakt .formularz {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--linia);
+  border-top: 3px solid var(--rudy-500);
+  border-radius: var(--r3);
+  background: var(--biel);
+}
+/* Następna jasna sekcja nie dokłada drugiego odstępu (jak w bazie przy dwóch jasnych sekcjach pod rząd) */
+.w3-wstep-formularz + .s:not([class*='ton-']) {
+  padding-top: 0;
+}
+@media (max-width: 61.99rem) {
+  .w3-wstep-formularz > .s-wstep {
+    padding-bottom: 0;
+  }
+  .w3-wstep-formularz > .s-formularz {
+    padding-top: clamp(2rem, 5vw, 3rem);
+  }
+}
+@media (min-width: 62rem) {
+  .w3-wstep-formularz {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    column-gap: clamp(2rem, 5vw, 4rem);
+    max-width: calc(var(--szer) + 2 * var(--margines));
+    margin-inline: auto;
+    padding-inline: var(--margines);
+  }
+  .w3-wstep-formularz > .s {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem);
+    background: none;
+  }
+  .w3-wstep-formularz > .s > .s-w {
+    max-width: none;
+    margin: 0;
+    padding-inline: 0;
+  }
+}
+
+/* ---------- Ramka obok pytań, formularze ---------- */
+.w3 .faq-bok {
+  border-radius: var(--r3);
+}
+.w3 .pole input,
+.w3 .pole select,
+.w3 .pole textarea {
+  border-radius: 0.6rem;
+}

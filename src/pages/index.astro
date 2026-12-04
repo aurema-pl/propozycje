@@ -1,0 +1,39 @@
+---
+// Lista pięciu propozycji (strona, którą dostaje Marcin jako punkt wyjścia).
+import { WARIANTY } from '../tresc/warianty.ts';
+import { BAZA, plik } from '../wspolne/narzedzia.ts';
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aurema: pięć propozycji strony</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href={plik('favicon.svg')} type="image/svg+xml" />
+    <link rel="stylesheet" href={plik('wspolne/baza.css')} />
+    <link rel="stylesheet" href={plik('wspolne/lista.css')} />
+  </head>
+  <body class="lista">
+    <main class="lista-w">
+      <img class="lista-logo" src={plik('marka/logo-kolor.svg')} width="162" height="30" alt="Aurema" />
+      <h1>Pięć propozycji strony</h1>
+      <p class="lista-lead">Ta sama treść, pięć sposobów pokazania. W każdej propozycji działa cały serwis: strona główna i wszystkie podstrony.</p>
+      <ol class="lista-karty">
+        {
+          WARIANTY.map((w) => (
+            <li>
+              <a href={`${BAZA}/${w.nr}/`}>
+                <span class="lista-nr">{w.nr}</span>
+                <span class="lista-typ">{w.typ}</span>
+                <strong>{w.nazwa}</strong>
+                <span class="lista-opis">{w.opis}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="lista-stopka">Pastylka w prawym dolnym rogu każdej strony przełącza między propozycjami bez zmiany podstrony.</p>
+    </main>
+  </body>
+</html>

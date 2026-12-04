@@ -1,0 +1,40 @@
+---
+// Zamknięcie strony w propozycji 3: linia dochodzi do horyzontu, nad wodą stoi słońce,
+// a pod nim ścieżka światła (linie wody z księgi znaku). Używa go strona główna i każda podstrona (sekcja „cta”).
+import Szyna from './Szyna.astro';
+import Woda from '../../wspolne/Woda.astro';
+import { adres, sierotki as t } from '../../wspolne/narzedzia.ts';
+import type { Link } from '../../tresc/typy.ts';
+
+interface Props {
+  w: number;
+  tytul: string;
+  tekst?: string;
+  przycisk: Link;
+  id?: string;
+  /** Numer stacji (tylko na stronie głównej, gdzie sekcja leży na linii). */
+  nr?: string;
+  class?: string;
+}
+const { w, tytul, tekst, przycisk, id, nr, class: klasa } = Astro.props;
+// Położenie linii wody w rysunku Woda.astro (te same liczby, żeby boki zgadzały się ze środkiem)
+const pasy = [4.633, 13.567, 22.501, 31.433];
+---
+<section class:list={['w3-zamkniecie', klasa]} id={id} data-stacja={nr ? '' : undefined}>
+  {nr && <Szyna nr={nr} />}
+  <div class="w3-zamkniecie-w">
+    {nr && <span class="g3-nr-m" aria-hidden="true">{nr}</span>}
+    <h2 data-pokaz>{t(tytul)}</h2>
+    {tekst && <p data-pokaz style="--i:1">{t(tekst)}</p>}
+    <a class="przycisk glowny duzy" data-pokaz style="--i:2" href={adres(w, przycisk.href)}>{przycisk.tekst}</a>
+  </div>
+  <div class="w3-horyzont" aria-hidden="true">
+    <div class="w3-niebo"><span class="w3-slonce"></span></div>
+    <div class="w3-morze">
+      {/* Środek: wzór wody ze ścieżką światła pod słońcem; po bokach te same linie bez ścieżki */}
+      <svg class="w3-pasy w3-pasy-l" viewBox="0 0 10 35.953" preserveAspectRatio="none" focusable="false">{pasy.map((y) => <rect y={y} width="10" height="4.47" />)}</svg>
+      <Woda class="w3-woda" horyzont={false} />
+      <svg class="w3-pasy w3-pasy-p" viewBox="0 0 10 35.953" preserveAspectRatio="none" focusable="false">{pasy.map((y) => <rect y={y} width="10" height="4.47" />)}</svg>
+    </div>
+  </div>
+</section>

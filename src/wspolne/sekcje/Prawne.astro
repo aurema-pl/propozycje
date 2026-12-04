@@ -1,0 +1,23 @@
+---
+import type { Prawne } from '../../tresc/typy.ts';
+import { adres, sierotki as t } from '../narzedzia.ts';
+
+interface Props {
+  s: Prawne;
+  w: number;
+}
+const { s, w } = Astro.props;
+---
+<section class="s s-prawne" id={s.id}>
+  <div class="s-w">
+    <nav class="okruszki" aria-label="Ścieżka">
+      <ol>
+        <li><a href={adres(w, '/')}>Strona główna</a></li>
+      </ol>
+    </nav>
+    <h1 class="wstep-tytul">{t(s.tytul)}</h1>
+    <div class="prawne-tresc" id="cookies">
+      {s.akapity.map((a) => <p>{t(a)}</p>)}
+    </div>
+  </div>
+</section>

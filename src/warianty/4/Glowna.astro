@@ -1,0 +1,319 @@
+---
+// Propozycja 4 „Nocna zmiana”: strona główna.
+// Pomysł: magazyn, który pracuje sam, kiedy ludzie śpią. Ciemna, filmowa strona: film z pracy urządzeń
+// na pełnym ekranie, bardzo duża typografia, rude słońce jako jedyne źródło światła.
+// Jedna sekcja jasna (kalkulator) daje oddech. Wszystkie klasy tej strony zaczynają się od „g4-”.
+import * as g from '../../tresc/glowna.ts';
+import { REALIZACJE } from '../../tresc/realizacje.ts';
+import Kalkulator from '../../wspolne/Kalkulator.astro';
+import Logotypy from '../../wspolne/Logotypy.astro';
+import Obraz from '../../wspolne/Obraz.astro';
+import Petla from '../../wspolne/Petla.astro';
+import PrzedPo from '../../wspolne/PrzedPo.astro';
+import PrzyciskFilmu from '../../wspolne/PrzyciskFilmu.astro';
+import Woda from '../../wspolne/Woda.astro';
+import { adres, film, sierotki as t } from '../../wspolne/narzedzia.ts';
+import Faq from '../../wspolne/sekcje/Faq.astro';
+import Uklad from './Uklad.astro';
+
+const W = 4;
+const a = (href: string) => adres(W, href);
+const realizacja = (id: string) => REALIZACJE.find((r) => r.id === id)!;
+const nr = (i: number) => String(i + 1).padStart(2, '0');
+
+// Film pierwszego ekranu: pojemniki podawane do okna pobrania. Jego plakat jest zdjęciem pierwszego ekranu.
+const FILM_HERO = 'petla-pojemniki';
+const plakatHero = film(FILM_HERO).plakat!;
+const plikPlakatu = plakatHero.split('/').pop()!;
+
+// Tytuł osi strony dzielimy na dwie linie w miejscu kropki (treść zostaje ta sama).
+const linieMetody = g.metoda.tytul.split(/(?<=\.)\s+/);
+---
+<Uklad tytul={g.meta.tytul} opis={g.meta.opis} pytania={g.faq.pytania} wczytaj={plikPlakatu} naFilmie>
+  <!-- 1. Pierwszy ekran: film na całym ekranie, słońce zachodzi za linie wody -->
+  <section class="g4-hero">
+    <div class="g4-hero-media">
+      <img class="g4-hero-plakat" src={plakatHero} width="1280" height="720" alt="" fetchpriority="high" decoding="async" />
+      <Petla klucz={FILM_HERO} class="g4-hero-film" />
+    </div>
+    <div class="g4-hero-niebo" aria-hidden="true">
+      <span class="g4-slonce g4-hero-slonce"></span>
+    </div>
+    <Woda class="g4-hero-woda" />
+    <div class="s-w g4-hero-w">
+      <div class="g4-hero-tresc">
+        <p class="g4-haslo">{g.hero.haslo}</p>
+        <h1>{t(g.hero.tytul)}</h1>
+        <p class="g4-hero-lead">{t(g.hero.lead)}</p>
+        <div class="przyciski">
+          <a class="przycisk glowny" href={a(g.hero.przyciski[0].href)}>{g.hero.przyciski[0].tekst}</a>
+          <a class="przycisk obrys" href={a(g.hero.przyciski[1].href)}>{g.hero.przyciski[1].tekst}</a>
+        </div>
+      </div>
+    </div>
+    <div class="s-w g4-hero-dol">
+      <Logotypy class="g4-logotypy" />
+    </div>
+  </section>
+
+  <!-- 2. Sytuacja klienta: cztery duże wiersze, potem rzut hali przed i po -->
+  <section class="s g4-problemy">
+    <div class="s-w">
+      <header class="g4-glowka" data-pokaz>
+        <h2 class="g4-tytul">{t(g.problemy.tytul)}</h2>
+      </header>
+      <ol class="g4-wiersze">
+        {
+          g.problemy.elementy.map((p, i) => (
+            <li class="g4-wiersz" data-pokaz style={`--i:${i}`}>
+              <span class="g4-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{p.tytul}</h3>
+              <p>{t(p.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="g4-przedpo" data-pokaz>
+        <PrzedPo etykiety={g.przedPo.etykiety} opisPrzed={g.przedPo.opisPrzed} opisPo={g.przedPo.opisPo} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Oś strony: tytuł-plakat na całą szerokość, za nim świecące słońce -->
+  <section class="s g4-os" id={g.metoda.id} data-g4-paralaksa>
+    <div class="g4-os-scena">
+      <div class="g4-os-niebo" aria-hidden="true">
+        <span class="g4-slonce g4-os-slonce"></span>
+      </div>
+      <div class="g4-os-tytul-w" data-pokaz>
+        <h2 class="g4-os-tytul">
+          {linieMetody.map((l) => <span class="g4-os-linia">{l}</span>)}
+        </h2>
+      </div>
+      <Woda class="g4-os-woda" />
+    </div>
+    <div class="s-w">
+      <p class="g4-os-lead" data-pokaz>{t(g.metoda.lead)}</p>
+      <ol class="g4-os-kroki">
+        {
+          g.metoda.kroki.map((k, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <span class="g4-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Co zyskujesz: duży film, tekst zakładki nałożony na dół kadru -->
+  <section class="s g4-zyski" id={g.zyski.id}>
+    <div class="s-w">
+      <header class="g4-glowka" data-pokaz>
+        <h2 class="g4-tytul">{t(g.zyski.tytul)}</h2>
+      </header>
+      <div class="g4-zyski-uklad" data-zakladki data-pokaz>
+        <div class="g4-zyski-kadr">
+          <Petla klucz={g.zyski.film} class="g4-zyski-film" />
+          <div class="g4-zyski-panele">
+            {
+              g.zyski.elementy.map((e, i) => (
+                <div class="g4-zyski-panel" role="tabpanel" id={`g4-zysk-${i}`} aria-labelledby={`g4-zysk-zakladka-${i}`} tabindex="0">
+                  <h3>{t(e.tytul)}</h3>
+                  <p>{t(e.tekst)}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="g4-zyski-zakladki" role="tablist" aria-label={g.zyski.tytul}>
+          {
+            g.zyski.elementy.map((e, i) => (
+              <button type="button" role="tab" id={`g4-zysk-zakladka-${i}`} aria-controls={`g4-zysk-${i}`} aria-selected={i === 0 ? 'true' : 'false'}>
+                <span class="g4-nr">{e.nr}</span>
+                <span class="g4-zakladka-tekst">{e.zakladka}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Technologia: cztery wysokie kadry w rzędzie -->
+  <section class="s g4-technologie" id={g.technologie.id}>
+    <div class="s-w">
+      <header class="g4-glowka g4-glowka-obok" data-pokaz>
+        <h2 class="g4-tytul">{t(g.technologie.tytul)}</h2>
+        <p class="g4-lead">{t(g.technologie.lead)}</p>
+      </header>
+      <ul class="g4-kadry">
+        {
+          g.technologie.obszary.map((o, i) => (
+            <li>
+              <a class="g4-kadr" href={a(o.href)} data-pokaz style={`--i:${i}`}>
+                <Obraz klucz={o.obraz} alt="" sizes="(min-width: 62rem) 32vw, 80vw" />
+                <div class="g4-kadr-tresc">
+                  <span class="g4-nr" aria-hidden="true">{nr(i)}</span>
+                  <h3>{o.nazwa}</h3>
+                  <p>{t(o.tekst)}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="g4-technologie-stopka" data-pokaz>
+        <span>{g.technologie.stopka}</span>
+        <a class="link" href={a(g.technologie.link.href)}>{g.technologie.link.tekst}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6. Efekt: zdjęcie na pełną szerokość, tekst na ciemnym gradiencie -->
+  <section class="g4-efekt">
+    <figure class="g4-efekt-kadr">
+      <Obraz klucz={g.efekt.obraz} sizes="100vw" />
+      <figcaption class="s-w g4-efekt-tekst" data-pokaz>
+        <h2 class="g4-tytul">{t(g.efekt.tytul)}</h2>
+        <p class="g4-lead">{t(g.efekt.lead)}</p>
+      </figcaption>
+    </figure>
+    <div class="s-w">
+      <ul class="g4-efekt-lista">
+        {
+          g.efekt.elementy.map((e, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <span class="g4-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{t(e.tytul)}</h3>
+              <p>{t(e.tekst)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Kalkulator: jedyna jasna sekcja; słońce w wyniku świeci tym mocniej, im większy potencjał -->
+  <section class="s g4-kalk" id={g.kalkulator.id}>
+    <div class="s-w">
+      <header class="g4-glowka" data-pokaz>
+        <p class="g4-etykieta">{g.kalkulator.nadtytul}</p>
+        <h2 class="g4-tytul">{t(g.kalkulator.tytul)}</h2>
+      </header>
+      <div data-pokaz>
+        <Kalkulator w={W}>
+          <div slot="ozdoba" class="g4-kalk-scena" aria-hidden="true">
+            <span class="g4-slonce g4-kalk-slonce"></span>
+            <Woda class="g4-kalk-woda" />
+          </div>
+        </Kalkulator>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Realizacje: trzy wdrożenia jak kadry z filmu -->
+  <section class="s g4-realizacje" id={g.realizacje.id}>
+    <div class="s-w">
+      <header class="g4-glowka" data-pokaz>
+        <p class="g4-etykieta">{g.realizacje.nadtytul}</p>
+        <h2 class="g4-tytul">{t(g.realizacje.tytul)}</h2>
+        <p class="g4-lead">{t(g.realizacje.lead)}</p>
+      </header>
+      <ul class="g4-realizacje-lista">
+        {
+          g.realizacje.elementy.map((e, i) => {
+            const r = realizacja(e.id);
+            return (
+              <li class="g4-realizacja" data-pokaz>
+                <figure class="g4-realizacja-kadr">
+                  {r.obraz && <Obraz klucz={r.obraz} sizes="(min-width: 62rem) 58vw, 100vw" />}
+                  {r.film && <PrzyciskFilmu klucz={r.film} o={r.nazwa} />}
+                </figure>
+                <div class="g4-realizacja-tresc">
+                  <span class="g4-nr" aria-hidden="true">{nr(i)}</span>
+                  <p class="g4-etykieta">{e.meta}</p>
+                  <p class="g4-realizacja-liczba">{e.wartosc}</p>
+                  <p class="g4-realizacja-opis">{t(e.opis)}</p>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <a class="przycisk obrys g4-realizacje-link" href={a(g.realizacje.link.href)}>{g.realizacje.link.tekst}</a>
+    </div>
+  </section>
+
+  <!-- 9. Dla kogo ma sens i trzy liczby przed rozmową -->
+  <section class="s g4-pasuje">
+    <div class="s-w">
+      <div class="g4-listy">
+        <div class="lista lista-tak g4-lista" data-pokaz>
+          <h2 class="g4-lista-tytul">{g.pasuje.tak.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.tak.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+        <div class="lista lista-nie g4-lista" data-pokaz style="--i:1">
+          <h2 class="g4-lista-tytul">{g.pasuje.nie.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.nie.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="g4-trzy">
+        <p class="g4-trzy-wstep" data-pokaz>{t(g.trzyLiczby.wstep)}</p>
+        <ol class="g4-trzy-lista">
+          {g.trzyLiczby.punkty.map((p, i) => <li data-pokaz style={`--i:${i}`}>{t(p)}</li>)}
+        </ol>
+        <div class="g4-trzy-dol" data-pokaz>
+          <p class="g4-trzy-stopka">{t(g.trzyLiczby.stopka)}</p>
+          <a class="przycisk glowny" href={a(g.trzyLiczby.przycisk.href)}>{g.trzyLiczby.przycisk.tekst}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Pięć kroków: oś czasu na cienkiej linii, pierwszy punkt świeci -->
+  <section class="s g4-kroki" id={g.kroki.id}>
+    <div class="s-w">
+      <header class="g4-glowka" data-pokaz>
+        <h2 class="g4-tytul">{t(g.kroki.tytul)}</h2>
+      </header>
+      <ol class="g4-os-czasu">
+        {
+          g.kroki.kroki.map((k, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <span class="g4-punkt" aria-hidden="true"></span>
+              <span class="g4-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="g4-kroki-stopka" data-pokaz>{t(g.kroki.stopka)}</p>
+    </div>
+  </section>
+
+  <!-- 11. Pytania -->
+  <Faq s={{ typ: 'faq', ...g.faq }} w={W} />
+
+  <!-- 12. Zamknięcie: wschód słońca nad liniami wody -->
+  <section class="s g4-final" id={g.finalCta.id}>
+    <div class="s-w g4-final-w">
+      <h2 data-pokaz>{t(g.finalCta.tytul)}</h2>
+      <p data-pokaz style="--i:1">{t(g.finalCta.tekst)}</p>
+      <a class="przycisk glowny duzy" data-pokaz style="--i:2" href={a(g.finalCta.przycisk.href)}>{g.finalCta.przycisk.tekst}</a>
+    </div>
+    <div class="g4-final-scena" aria-hidden="true" data-pokaz>
+      <div class="g4-final-niebo">
+        <span class="g4-slonce g4-final-slonce"></span>
+      </div>
+      <Woda class="g4-final-woda" />
+    </div>
+  </section>
+</Uklad>

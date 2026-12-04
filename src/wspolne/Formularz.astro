@@ -1,0 +1,39 @@
+---
+// Formularz (kontakt albo pytanie). W podglądzie niczego nie wysyła: po kliknięciu pokazuje krótką informację.
+import type { Formularz } from '../tresc/typy.ts';
+import { adres } from './narzedzia.ts';
+
+interface Props {
+  s: Formularz;
+  w: number;
+}
+const { s, w } = Astro.props;
+const id = (i: number) => `${s.rodzaj}-pole-${i + 1}`;
+---
+<form class:list={['formularz', `formularz-${s.rodzaj}`]} data-formularz novalidate>
+  {
+    s.pola.map((p, i) => (
+      <div class="pole">
+        <label for={id(i)}>
+          {p.etykieta}
+          {p.wymagane && <span class="pole-gwiazdka" aria-hidden="true"> *</span>}
+        </label>
+        {p.rodzaj === 'dlugi' ? (
+          <textarea id={id(i)} name={id(i)} rows="5" placeholder={p.podpowiedz} required={p.wymagane} aria-describedby={p.blad ? `${id(i)}-blad` : undefined} />
+        ) : (
+          <input id={id(i)} name={id(i)} type="text" placeholder={p.podpowiedz} required={p.wymagane} aria-describedby={p.blad ? `${id(i)}-blad` : undefined} />
+        )}
+        {p.blad && <p class="pole-blad" id={`${id(i)}-blad`} hidden>{p.blad}</p>}
+      </div>
+    ))
+  }
+  <button class="przycisk glowny" type="submit">{s.przycisk}</button>
+  {
+    (s.dopisek || s.link) && (
+      <p class="formularz-dopisek">
+        {s.dopisek} {s.link && <a href={adres(w, s.link.href)}>{s.link.tekst}</a>}
+      </p>
+    )
+  }
+  <p class="formularz-stan" data-formularz-stan role="status" hidden>To podgląd propozycji: formularz jeszcze niczego nie wysyła.</p>
+</form>

@@ -1,0 +1,20 @@
+---
+// Pasek logotypów firm korzystających z tych rozwiązań (ze strony głównej).
+import { hero } from '../tresc/glowna.ts';
+import { LOGOTYPY } from '../tresc/media.ts';
+import { plik } from './narzedzia.ts';
+
+interface Props {
+  class?: string;
+}
+const { class: klasa } = Astro.props;
+---
+<ul class:list={['logotypy', klasa]} aria-label={hero.logotypy}>
+  {
+    LOGOTYPY.map((l) => (
+      <li>
+        <img src={plik(`media/${l.plik}`)} width={l.szer} height={l.wys} alt={l.nazwa} loading="lazy" decoding="async" />
+      </li>
+    ))
+  }
+</ul>

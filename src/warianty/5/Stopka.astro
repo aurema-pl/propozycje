@@ -1,0 +1,62 @@
+---
+// Stopka propozycji 5: ta sama treść co wspólna stopka, ale hasło jest bardzo duże i ma drugie zdanie kursywą.
+import { STOPKA } from '../../tresc/firma.ts';
+import { adres, plik, sierotki as t } from '../../wspolne/narzedzia.ts';
+import { dwaZdania } from './zdania.ts';
+
+interface Props {
+  w: number;
+}
+const { w } = Astro.props;
+const [zdanie1, zdanie2] = dwaZdania(STOPKA.haslo);
+---
+<footer class="stopka g5-stopka">
+  <span class="g5-stopka-slonce" aria-hidden="true"></span>
+  <div class="stopka-w">
+    <p class="g5-stopka-haslo"><span>{zdanie1}</span> <em>{zdanie2}</em></p>
+    <div class="g5-stopka-siatka">
+      <div class="stopka-marka">
+        <a class="logo" href={adres(w, '/')} aria-label="Aurema, strona główna">
+          <img src={plik('marka/logo-na-granacie.svg')} width="162" height="30" alt="Aurema" loading="lazy" />
+        </a>
+        <a class="przycisk glowny" href={adres(w, STOPKA.przycisk.href)}>{STOPKA.przycisk.tekst}</a>
+      </div>
+      <nav class="stopka-kolumny" aria-label="Stopka">
+        {
+          STOPKA.kolumny.map((k) => (
+            <div class="stopka-kolumna">
+              <h2>{k.tytul}</h2>
+              <ul>
+                {k.linki.map((l) => (
+                  <li>
+                    <a href={adres(w, l.href)}>{l.tekst}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        <div class="stopka-kolumna">
+          <h2>{STOPKA.kontakt.tytul}</h2>
+          <ul>
+            {STOPKA.kontakt.teksty.map((x) => <li>{x}</li>)}
+            {
+              STOPKA.kontakt.linki.map((l) => (
+                <li>
+                  <a href={l.href} rel="noopener">{l.tekst}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="stopka-dol">
+      <p class="stopka-prawa">{STOPKA.prawa}</p>
+      <p class="stopka-dane">{t(STOPKA.dane)}</p>
+      <ul class="stopka-linki">
+        {STOPKA.linki.map((l) => <li><a href={adres(w, l.href)}>{l.tekst}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>

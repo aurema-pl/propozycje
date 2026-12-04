@@ -1,0 +1,48 @@
+---
+// Rysuje jedną sekcję podstrony według jej typu. Propozycja może podmienić wybrane typy własnymi komponentami
+// (patrz src/warianty/*/Sekcje.astro), a resztę zostawić tutaj.
+import type { Link, Sekcja } from '../tresc/typy.ts';
+import Cta from './sekcje/Cta.astro';
+import Faq from './sekcje/Faq.astro';
+import FormularzSekcja from './sekcje/FormularzSekcja.astro';
+import KalkulatorSekcja from './sekcje/KalkulatorSekcja.astro';
+import Kanaly from './sekcje/Kanaly.astro';
+import Karty from './sekcje/Karty.astro';
+import Kroki from './sekcje/Kroki.astro';
+import Liczby from './sekcje/Liczby.astro';
+import Listy from './sekcje/Listy.astro';
+import Pliki from './sekcje/Pliki.astro';
+import Prawne from './sekcje/Prawne.astro';
+import PrzedPoSekcja from './sekcje/PrzedPoSekcja.astro';
+import Realizacje from './sekcje/Realizacje.astro';
+import Tabela from './sekcje/Tabela.astro';
+import Tekst from './sekcje/Tekst.astro';
+import Wstep from './sekcje/Wstep.astro';
+import Zespol from './sekcje/Zespol.astro';
+
+interface Props {
+  s: Sekcja;
+  w: number;
+  okruszki?: Link[];
+  /** Czy tytuł tej sekcji powtarza tytuł poprzedniej (wtedy chowamy go wizualnie). */
+  powtorzonyTytul?: boolean;
+}
+const { s, w, okruszki, powtorzonyTytul = false } = Astro.props;
+---
+{s.typ === 'wstep' && <Wstep s={s} w={w} okruszki={okruszki} />}
+{s.typ === 'karty' && <Karty s={s} w={w} />}
+{s.typ === 'kroki' && <Kroki s={s} w={w} />}
+{s.typ === 'liczby' && <Liczby s={s} w={w} />}
+{s.typ === 'realizacje' && <Realizacje s={s} w={w} />}
+{s.typ === 'listy' && <Listy s={s} w={w} />}
+{s.typ === 'tabela' && <Tabela s={s} w={w} />}
+{s.typ === 'pliki' && <Pliki s={s} w={w} />}
+{s.typ === 'faq' && <Faq s={s} w={w} ukryjTytul={powtorzonyTytul} />}
+{s.typ === 'cta' && <Cta s={s} w={w} />}
+{s.typ === 'zespol' && <Zespol s={s} w={w} />}
+{s.typ === 'tekst' && <Tekst s={s} w={w} />}
+{s.typ === 'formularz' && <FormularzSekcja s={s} w={w} />}
+{s.typ === 'kanaly' && <Kanaly s={s} w={w} />}
+{s.typ === 'przedpo' && <PrzedPoSekcja s={s} w={w} />}
+{s.typ === 'kalkulator' && <KalkulatorSekcja s={s} w={w} />}
+{s.typ === 'prawne' && <Prawne s={s} w={w} />}

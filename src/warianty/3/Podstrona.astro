@@ -1,0 +1,45 @@
+---
+// Wszystkie sekcje jednej podstrony w propozycji 3. Prawie wszystko rysuje wspólny Sekcja.astro
+// (wygląd nadaje public/w3/styl.css); tylko wezwanie do rozmowy ma własny komponent z horyzontem i słońcem.
+// Na stronie kontaktu wstęp bez zdjęcia i formularz stoją obok siebie (na komputerze jeden rząd),
+// żeby prawa połowa pierwszego ekranu nie była pusta.
+import type { Sekcja as TypSekcji, Strona } from '../../tresc/typy.ts';
+import Sekcja from '../../wspolne/Sekcja.astro';
+import Zamkniecie from './Zamkniecie.astro';
+
+interface Props {
+  strona: Strona;
+  w: number;
+}
+const { strona, w } = Astro.props;
+const tytulSekcji = (i: number) => {
+  const s = strona.sekcje[i];
+  return s && 'tytul' in s ? s.tytul : undefined;
+};
+const [pierwsza, druga] = strona.sekcje;
+const razem =
+  pierwsza?.typ === 'wstep' && !pierwsza.obraz && druga?.typ === 'formularz' && druga.rodzaj === 'kontakt';
+const poczatek = razem ? 2 : 0;
+const powtorzony = (s: TypSekcji, i: number) =>
+  i > 0 && s.typ === 'faq' && [tytulSekcji(i - 1), (strona.sekcje[i - 1] as { nadtytul?: string }).nadtytul].includes(s.tytul);
+---
+<div class="podstrona">
+  {
+    razem && (
+      <div class="w3-wstep-formularz">
+        <Sekcja s={pierwsza} w={w} okruszki={strona.okruszki} />
+        <Sekcja s={druga} w={w} okruszki={strona.okruszki} />
+      </div>
+    )
+  }
+  {
+    strona.sekcje.slice(poczatek).map((s, j) => {
+      const i = j + poczatek;
+      return s.typ === 'cta' ? (
+        <Zamkniecie w={w} tytul={s.tytul} tekst={s.tekst} przycisk={s.przycisk} id={s.id} />
+      ) : (
+        <Sekcja s={s} w={w} okruszki={strona.okruszki} powtorzonyTytul={powtorzony(s, i)} />
+      );
+    })
+  }
+</div>

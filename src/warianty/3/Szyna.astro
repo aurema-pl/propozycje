@@ -1,0 +1,14 @@
+---
+// Kawałek lewej „szyny” przy jednej sekcji strony głównej: kółko stacji na linii i numer stacji.
+// Numer jest przyklejony (sticky), więc jedzie razem ze słońcem, dopóki czytasz tę sekcję.
+interface Props {
+  nr: string;
+  /** Kółko w kształcie punktu pomiarowego (kalkulator). */
+  pomiar?: boolean;
+}
+const { nr, pomiar = false } = Astro.props;
+---
+<div class="g3-szyna" aria-hidden="true">
+  <span class:list={['g3-kolo', pomiar && 'g3-kolo-pomiar']}></span>
+  <span class="g3-nr">{nr}</span>
+</div>

@@ -1,0 +1,65 @@
+---
+import type { Link, Wstep } from '../../tresc/typy.ts';
+import Obraz from '../Obraz.astro';
+import { adres, sierotki as t } from '../narzedzia.ts';
+
+interface Props {
+  s: Wstep;
+  w: number;
+  okruszki?: Link[];
+}
+const { s, w, okruszki = [] } = Astro.props;
+const linie = s.tytul.split('\n');
+---
+<section class:list={['s', 's-wstep', s.obraz && 'ma-obraz', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <div class="wstep-tresc">
+      <nav class="okruszki" aria-label="Ścieżka">
+        <ol>
+          <li><a href={adres(w, '/')}>Strona główna</a></li>
+          {okruszki.map((o) => <li><a href={adres(w, o.href)}>{o.tekst}</a></li>)}
+        </ol>
+      </nav>
+      {s.nadtytul && <p class="nadtytul">{s.nadtytul}</p>}
+      <h1 class="wstep-tytul">
+        {linie.map((l, i) => (
+          <>
+            {i > 0 && <br />}
+            {t(l)}
+          </>
+        ))}
+      </h1>
+      {s.lead && <p class="wstep-lead">{t(s.lead)}</p>}
+      {s.lead2 && <p class="wstep-lead2">{t(s.lead2)}</p>}
+      {
+        s.przyciski && (
+          <div class="przyciski">
+            {s.przyciski.map((p, i) => (
+              <a class:list={['przycisk', i === 0 ? 'glowny' : 'obrys']} href={adres(w, p.href)}>
+                {p.tekst}
+              </a>
+            ))}
+          </div>
+        )
+      }
+      {
+        s.kotwice && (
+          <ul class="kotwice">
+            {s.kotwice.map((k) => (
+              <li>
+                <a href={adres(w, k.href)}>{k.tekst}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    {
+      s.obraz && (
+        <figure class="wstep-obraz">
+          <Obraz klucz={s.obraz} pilny sizes="(min-width: 62rem) 46vw, 100vw" />
+        </figure>
+      )
+    }
+  </div>
+</section>

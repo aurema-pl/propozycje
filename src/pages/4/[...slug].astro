@@ -1,0 +1,16 @@
+---
+// Propozycja 4 „Nocna zmiana”: podstrony. Treść rysują wspólne sekcje, wygląd nadaje public/w4/styl.css.
+import { STRONY } from '../../tresc/strony.ts';
+import type { Strona } from '../../tresc/typy.ts';
+import Uklad from '../../warianty/4/Uklad.astro';
+import Podstrona from '../../wspolne/Podstrona.astro';
+
+export function getStaticPaths() {
+  return STRONY.map((strona) => ({ params: { slug: strona.slug }, props: { strona } }));
+}
+const { strona } = Astro.props as { strona: Strona };
+const pytania = strona.sekcje.flatMap((s) => (s.typ === 'faq' ? s.pytania : []));
+---
+<Uklad tytul={strona.tytul} opis={strona.opis} slug={strona.slug} okruszki={strona.okruszki} pytania={pytania}>
+  <Podstrona strona={strona} w={4} />
+</Uklad>

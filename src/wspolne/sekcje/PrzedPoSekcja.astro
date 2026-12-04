@@ -1,0 +1,15 @@
+---
+import type { PrzedPo as TypPrzedPo } from '../../tresc/typy.ts';
+import PrzedPo from '../PrzedPo.astro';
+
+interface Props {
+  s: TypPrzedPo;
+  w: number;
+}
+const { s } = Astro.props;
+---
+<section class:list={['s', 's-przedpo', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <PrzedPo etykiety={s.etykiety} opisPrzed={s.opisPrzed} opisPo={s.opisPo} />
+  </div>
+</section>

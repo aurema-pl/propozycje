@@ -1,0 +1,18 @@
+---
+import type { Formularz as TypFormularza } from '../../tresc/typy.ts';
+import Formularz from '../Formularz.astro';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: TypFormularza;
+  w: number;
+}
+const { s, w } = Astro.props;
+---
+<section class:list={['s', 's-formularz', `s-formularz-${s.rodzaj}`, s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    {/* Na stronie kontaktu tytuł „Kontakt” jest w oryginale ukrytą legendą formularza: zostawiamy go dla czytników ekranu. */}
+    {s.rodzaj === 'kontakt' ? <h2 class="vh">{s.tytul}</h2> : <Glowka nadtytul={s.nadtytul} tytul={s.tytul} lead={s.lead} />}
+    <Formularz s={s} w={w} />
+  </div>
+</section>

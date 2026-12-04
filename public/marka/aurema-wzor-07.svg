@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Warstwa_1" data-name="Warstwa 1" xmlns="http://www.w3.org/2000/svg" width="227.736" height="35.953" viewBox="0 0 227.736 35.953">
+  <polygon points="40.2 22.501 74.043 26.966 227.736 26.966 227.736 22.501 40.2 22.501" fill="#fff2ed"/>
+  <polygon points="0 22.501 0 26.966 6.355 26.966 40.2 22.501 0 22.501" fill="#fff2ed"/>
+  <polygon points="227.736 13.567 40.2 13.567 68.011 18.034 227.736 18.034 227.736 13.567" fill="#fff2ed"/>
+  <polygon points="0 13.567 0 18.034 12.387 18.034 40.2 13.567 0 13.567" fill="#fff2ed"/>
+  <polygon points="40.2 4.633 61.796 9.1 227.736 9.1 227.736 4.633 40.2 4.633" fill="#fff2ed"/>
+  <polygon points="0 4.633 0 9.1 18.603 9.1 40.2 4.633 0 4.633" fill="#fff2ed"/>
+  <polygon points="0 31.433 0 35.953 0 35.953 40.2 31.433 0 31.433" fill="#fff2ed"/>
+  <polygon points="40.2 31.433 80.4 35.953 227.736 35.953 227.736 31.433 40.2 31.433" fill="#fff2ed"/>
+  <line x1="227.735" y1=".125" x2="0" y2=".125" fill="none" stroke="#fff2ed" stroke-miterlimit="10" stroke-width=".25"/>
+</svg>

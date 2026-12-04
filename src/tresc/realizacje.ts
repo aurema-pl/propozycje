@@ -1,0 +1,97 @@
+import type { Realizacja } from './typy.ts';
+
+export const REALIZACJE: Realizacja[] = [
+  {
+    id: 'besko',
+    nazwa: 'BESKO',
+    meta: 'Dania · Dystrybucja części zamiennych',
+    konfiguracja: '6 × EffiMat, 10 × ClassicMat, WMS LOGIA, przenośniki, batch picking',
+    opis: 'BESKO nie kupiło szesnastu maszyn, tylko inny koszt obsługi jednej linii. Jedyny case w tym zestawie, który podaje koszt na linię, czyli dokładnie tę liczbę, którą liczymy w audycie.',
+    liczby: [
+      { wartosc: '79% ↓', opis: 'obniżenie kosztu kompletacji jednej linii zamówienia' },
+      { wartosc: '~60%', opis: 'linii kompletuje jeden operator' },
+      { wartosc: '~20 000', opis: 'SKU, ponad 260 000 operacji rocznie' },
+    ],
+  },
+  {
+    id: 'sinful',
+    nazwa: 'Sinful',
+    meta: 'Skandynawia · E-commerce',
+    konfiguracja: '6 × Effimat 4, 4 × E/Classic. Około 6 000 SKU, 45 osób w magazynie na dwie zmiany',
+    opis: 'Magazyn nie urósł, urosła firma. Odzyskana powierzchnia poszła na inne funkcje operacyjne. Osobno podawane jest 25× lepsze wykorzystanie przestrzeni, to inna miara niż redukcja strefy pickingu.',
+    liczby: [
+      { wartosc: '2500 m² → 100 m²', opis: 'zmniejszenie strefy pickingu' },
+      { wartosc: '5×', opis: 'szybszy picking' },
+      { wartosc: '6,5–7,5 tys.', opis: 'linii zamówień dziennie' },
+    ],
+    obraz: 'klatka-sinful',
+    film: 'film-sinful',
+  },
+  {
+    id: 'skatepro',
+    nazwa: 'SkatePro',
+    meta: 'E-commerce · Sporty akcji',
+    konfiguracja: '4 × Effimat 4, 5 × E/Classic. Wykorzystane około 6 metrów wysokości hali. Ponad 100 osób, w tym 40 w magazynie',
+    opis: 'Zamiast wynajmować większą halę, firma wykorzystała wysokość tej, którą już miała. Dziś przez system idzie 27% zamówień, docelowo 40%.',
+    liczby: [
+      { wartosc: '3×', opis: 'szybszy picking' },
+      { wartosc: '300%', opis: 'lepsze wykorzystanie przestrzeni' },
+      { wartosc: '2,5 roku', opis: 'oczekiwany zwrot z inwestycji' },
+    ],
+    obraz: 'klatka-skatepro',
+    film: 'film-skatepro',
+  },
+  {
+    id: 'kvik',
+    nazwa: 'Kvik',
+    meta: 'Dania · Produkcja i dystrybucja',
+    konfiguracja: '2 × Effimat 4, 2 × E/Classic. Producent kuchni, łazienek i garderób, około 180 sklepów na 12 rynkach',
+    opis: 'Jedyny case spoza e-commerce. Dobry punkt odniesienia dla firm produkcyjnych, które nie widzą siebie w historiach o fulfilmencie. Picking skoncentrowany w jednej ergonomicznej stacji.',
+    liczby: [
+      { wartosc: '3×', opis: 'szybszy picking' },
+      { wartosc: '230 → 220', opis: 'lokalizacji na podłodze, tyle uwolnionych' },
+      { wartosc: '↓', opis: 'mniejszy margines błędów' },
+    ],
+    obraz: 'klatka-kvik',
+    film: 'film-kvik',
+  },
+  {
+    id: 'cykelpartner',
+    nazwa: 'Cykelpartner',
+    meta: 'Dania · E-commerce rowerowy',
+    konfiguracja: '4 automatyczne magazyny pionowe Effimat plus LOGIA WMS zintegrowane ze sklepem internetowym. Około 50 osób',
+    opis: 'Nie wszystko musi trafić do automatu. WMS decyduje o ścieżce zamówienia: szybko rotujący asortyment idzie do automatyki, reszta zostaje w części manualnej. Magazyn hybrydowy, który rośnie etapami.',
+    liczby: [
+      { wartosc: '3 lata', opis: 'zakładany zwrot, nie potwierdzony po wdrożeniu' },
+      { wartosc: '15 000', opis: 'indeksów w asortymencie' },
+      { wartosc: '6 000 m²', opis: 'powierzchni magazynu' },
+    ],
+  },
+  {
+    id: 'szpital-godstrup',
+    nazwa: 'Szpital Gødstrup',
+    meta: 'Szpitalnictwo · Dania',
+    konfiguracja: '4 × E/Porter – wieże na czyste i brudne łóżka szpitalne przy oddziałach, z podglądem stanu wszystkich wież w myjni łóżek',
+    opis: 'Łóżka przestały stać na korytarzach. Czyste i brudne czekają w czterech wieżach przy oddziałach, a personel zamawia czyste łóżko z ekranu i od razu odstawia brudne. Krótsza droga z łóżkiem, mniej dźwigania i lepsza higiena, bo każde brudne łóżko trafia do myjni.',
+    liczby: [
+      { wartosc: '4', opis: 'wieże E/Porter przy oddziałach' },
+      { wartosc: '1 ekran', opis: 'podgląd czystych i brudnych łóżek we wszystkich wieżach' },
+      { wartosc: '100%', opis: 'brudnych łóżek trafia do myjni' },
+    ],
+    obraz: 'klatka-godstrup',
+    film: 'film-godstrup',
+  },
+  {
+    id: 'ofite',
+    nazwa: 'OFITE',
+    meta: 'USA · Produkcja aparatury testowej',
+    konfiguracja: 'Effimat wybrany zamiast planowanego klasycznego VLM, zintegrowany z ERP',
+    opis: 'Klient przyszedł po klasyczną windę magazynową i zmienił zdanie, gdy zobaczył, że operator dostaje kilka pojemników w jednym cyklu zamiast czekać na kolejną tacę. Najlepszy punkt odniesienia w rozmowie „czym to się różni od zwykłego VLM”.',
+    liczby: [
+      { wartosc: '3 000+', opis: 'numerów części w systemie' },
+      { wartosc: 'do 250', opis: 'pojemników na godzinę' },
+      { wartosc: '5', opis: 'pojemników do operatora w jednym cyklu' },
+    ],
+    ton: 'ciemny',
+  },
+];

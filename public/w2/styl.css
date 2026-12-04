@@ -1,0 +1,2179 @@
+/* Propozycja 2 „Sytuacje”.
+   Strona zaczyna od sytuacji klienta: na pierwszym ekranie wybierasz, co dziś boli w magazynie.
+   Cały serwis to mozaika dużych, zaokrąglonych kafli („bento”) w czterech tonach marki:
+   biel, granat, rudy i zieleń. Słońce pojawia się jako okrągłe kadry, rudy znacznik wybranej
+   sytuacji i duże wschodzące słońce nad liniami wody (oś strony, kalkulator, zamknięcie).
+   Strona główna ma klasy z przedrostkiem .g2-, podstrony korzystają z klas bazy (baza.css),
+   które tu przestylowujemy na kafle. */
+
+/* ---------- Zmienne propozycji ---------- */
+.w2 {
+  --szer: 80rem;
+  --r: 1.5rem;
+  --r-kafel: clamp(1.25rem, 2.2vw, 2rem);
+  --kafel-pad: clamp(1.5rem, 3.2vw, 3rem);
+  --przerwa: clamp(0.75rem, 1.4vw, 1.25rem);
+  --blok: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  --naglowek-wys: 4rem;
+  --cien: 0 1px 2px rgb(30 40 53 / 0.04), 0 0.9rem 2.2rem -1.1rem rgb(30 40 53 / 0.16);
+  --cien-mocny: 0 2px 4px rgb(30 40 53 / 0.05), 0 1.6rem 3rem -1.2rem rgb(30 40 53 / 0.24);
+  --h2: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+  scroll-padding-top: 6.5rem;
+}
+.w2 body {
+  background: var(--biel-ciepla);
+}
+.woda {
+  display: block;
+  width: 100%;
+}
+h2 {
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+/* Przyciski: trochę większe i grubsze, żeby biały napis na rudym był czytelny (duży tekst) */
+.przycisk {
+  min-height: 3.25rem;
+  font-weight: 700;
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+}
+.przycisk.maly {
+  min-height: 2.75rem;
+  font-size: 1.0625rem;
+}
+.przycisk.glowny {
+  box-shadow: 0 0.5rem 1.25rem -0.6rem rgb(163 57 8 / 0.6);
+}
+.przycisk:hover {
+  translate: 0 -2px;
+}
+.przycisk.obrys {
+  border-color: var(--granat-200);
+}
+.przycisk.obrys:hover {
+  border-color: var(--tekst);
+  background: rgb(96 115 140 / 0.08);
+}
+.faq-bok .przycisk.obrys,
+.ton-ciemny .przycisk.obrys,
+.g2-granat .przycisk.obrys {
+  border-color: rgb(252 249 243 / 0.4);
+  color: var(--biel-ciepla);
+}
+.faq-bok .przycisk.obrys:hover,
+.ton-ciemny .przycisk.obrys:hover,
+.g2-granat .przycisk.obrys:hover {
+  border-color: var(--biel-ciepla);
+  background: rgb(252 249 243 / 0.1);
+}
+
+/* ---------- Kafle: wspólne klocki ---------- */
+.g2-w {
+  width: min(100% - 2 * var(--margines), var(--szer));
+  margin-inline: auto;
+}
+.g2-blok {
+  margin-top: var(--blok);
+}
+.g2-blok-maly {
+  margin-top: var(--przerwa);
+}
+/* Siatki jednokolumnowe nie mogą rozpychać strony na telefonie */
+.g2-start,
+.g2-start-uklad,
+.g2-os,
+.g2-os-kroki,
+.g2-zyski-siatka,
+.g2-tech-siatka,
+.g2-efekt-siatka,
+.g2-real-lista,
+.g2-pasuje-siatka,
+.g2-trzy {
+  grid-template-columns: minmax(0, 1fr);
+}
+.g2-kafel {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.g2-granat {
+  --tekst-2: var(--granat-200);
+  --akcent-mocny: var(--rudy-200);
+  --linia: rgb(252 249 243 / 0.18);
+  background: var(--granat-800);
+  color: var(--biel-ciepla);
+}
+.g2-zielony {
+  --linia: var(--zielen-200);
+  background: var(--zielen-50);
+}
+.g2-rudy {
+  background: var(--rudy-500);
+  color: var(--rudy-900);
+}
+.g2-glowka {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 46rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+.g2-glowka h2 {
+  font-size: var(--h2);
+}
+.g2-lead {
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  color: var(--tekst-2);
+}
+.g2-stopka {
+  max-width: 46rem;
+  margin-top: 1.5rem;
+  color: var(--tekst-2);
+}
+/* Duży numer w kaflu (01, 02…): księga znaku, waga Black */
+.g2-liczba-nr {
+  font-weight: 900;
+  font-size: clamp(2.5rem, 1.9rem + 2vw, 3.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--rudy-500);
+  font-variant-numeric: tabular-nums;
+}
+.g2-granat .g2-liczba-nr {
+  color: var(--rudy-200);
+}
+
+/* Ruch kafli: unoszą się po najechaniu, zdjęcie lekko się powiększa.
+   Wejście przy przewijaniu robi baza ([data-pokaz]); tu dokładamy delikatne powiększenie. */
+.g2-ruch {
+  transition:
+    opacity 0.8s var(--ruch),
+    translate 0.8s var(--ruch),
+    scale 0.8s var(--ruch),
+    transform 0.45s var(--ruch),
+    box-shadow 0.45s var(--ruch);
+  transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), 0s, 0s;
+}
+.g2-ruch:hover {
+  transform: translateY(-0.35rem);
+  box-shadow: var(--cien-mocny);
+}
+.g2-ruch img {
+  transition: scale 0.9s var(--ruch);
+}
+.g2-ruch:hover img {
+  scale: 1.045;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .g2 [data-pokaz] {
+    scale: 0.97;
+  }
+  .js .g2 [data-pokaz].widac {
+    scale: 1;
+  }
+}
+
+/* ---------- Nagłówek: pływająca pastylka ---------- */
+.naglowek {
+  top: 0;
+  padding: 0.75rem 0.75rem 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+.naglowek.przewiniety {
+  box-shadow: none;
+}
+.naglowek-w {
+  position: relative;
+  max-width: calc(var(--szer) + 2 * var(--margines) - 1.5rem);
+  min-height: var(--naglowek-wys);
+  padding: 0 0.5rem 0 clamp(1rem, 2vw, 1.5rem);
+  pointer-events: auto;
+}
+/* Tło pastylki jest osobną warstwą, żeby rozmycie nie psuło menu na telefonie */
+.naglowek-w::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--biel) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow:
+    0 0 0 1px rgb(30 40 53 / 0.06),
+    0 0.75rem 2rem -0.9rem rgb(30 40 53 / 0.25);
+  transition: box-shadow 0.3s;
+}
+.naglowek.przewiniety .naglowek-w::before {
+  box-shadow:
+    0 0 0 1px rgb(30 40 53 / 0.08),
+    0 1rem 2.5rem -1rem rgb(30 40 53 / 0.35);
+}
+.logo img {
+  height: 1.75rem;
+}
+.menu-lista a {
+  border-radius: 999px;
+}
+.menu-lista a:hover {
+  background: var(--granat-50);
+  color: var(--granat-800);
+}
+.menu-lista .aktywny > a {
+  color: var(--rudy-700);
+}
+.podmenu {
+  padding: 0.6rem;
+  border-radius: 1.25rem;
+}
+.podmenu a {
+  border-radius: 0.75rem;
+}
+@media (min-width: 62rem) {
+  .menu {
+    gap: 1rem;
+  }
+  .menu-lista a {
+    padding: 0.55rem 0.9rem;
+  }
+}
+@media (max-width: 61.99rem) {
+  .menu-przelacznik {
+    background: var(--granat-50);
+  }
+  /* Menu na telefonie: osobny zaokrąglony kafel pod pastylką */
+  .menu {
+    inset: calc(var(--naglowek-wys) + 1.25rem) 0.75rem auto;
+    max-height: calc(100dvh - var(--naglowek-wys) - 2rem);
+    padding: 1rem 1.5rem 1.5rem;
+    border-radius: 1.75rem;
+    background: var(--biel);
+    box-shadow: 0 1.5rem 3rem -1rem rgb(16 23 32 / 0.35);
+  }
+  .menu-lista > li {
+    border-bottom-color: var(--granat-50);
+  }
+  .menu-lista a {
+    border-radius: 0;
+  }
+  .menu-lista a:hover {
+    background: none;
+  }
+  .menu-cta {
+    align-self: stretch;
+  }
+}
+
+/* ---------- 1. Pierwszy ekran ---------- */
+.g2-start {
+  display: grid;
+  gap: var(--przerwa);
+  padding-top: var(--przerwa);
+}
+.g2-start-uklad {
+  display: grid;
+  gap: var(--przerwa);
+}
+.g2-hero {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: flex-start;
+}
+.g2-hero-gora {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+.g2-haslo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem 0.45rem 0.5rem;
+  border-radius: 999px;
+  background: var(--rudy-50);
+  color: var(--rudy-700);
+  font-weight: 700;
+  font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem);
+  line-height: 1.25;
+}
+.g2-haslo::before {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+/* Okrągły kadr: słońce na pierwszym ekranie */
+.g2-hero-slonce {
+  flex: none;
+  width: clamp(4.25rem, 2.5rem + 5vw, 7.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--rudy-500);
+  box-shadow:
+    0 0 0 0.3rem var(--biel),
+    0 0 0 0.45rem var(--rudy-500);
+  animation: g2-wschod 1.4s 0.2s var(--ruch) both;
+}
+.g2-hero-slonce img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.g2-hero h1 {
+  max-width: 12ch;
+  margin-top: auto;
+  font-size: clamp(2.5rem, 1.15rem + 3.7vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.g2-hero-lead {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  color: var(--granat-500);
+}
+.g2-hero .przyciski {
+  margin-top: 0.25rem;
+}
+@keyframes g2-wschod {
+  from {
+    opacity: 0;
+    translate: 0 40%;
+    scale: 0.8;
+  }
+}
+
+/* Kafel-wybierak sytuacji */
+.g2-sytuacje {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 34rem;
+  background: var(--granat-950);
+  color: var(--biel-ciepla);
+}
+.g2-sytuacje-zdjecia {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.g2-sytuacje-zdjecia::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(16 23 32 / 0.86) 0%,
+    rgb(16 23 32 / 0.45) 32%,
+    rgb(16 23 32 / 0.2) 48%,
+    rgb(16 23 32 / 0.82) 72%,
+    rgb(16 23 32 / 0.96) 100%
+  );
+}
+.g2-sz {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.08;
+  transition:
+    opacity 0.9s var(--ruch),
+    scale 5s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.g2-sz-1 {
+  object-position: 50% 30%;
+}
+/* Bez JS widać pierwsze zdjęcie; z JS to, które pasuje do wybranej sytuacji */
+.g2-sytuacje:not([data-wybrana]) .g2-sz-0,
+.g2-sytuacje[data-wybrana='0'] .g2-sz-0,
+.g2-sytuacje[data-wybrana='1'] .g2-sz-1,
+.g2-sytuacje[data-wybrana='2'] .g2-sz-2,
+.g2-sytuacje[data-wybrana='3'] .g2-sz-3 {
+  opacity: 1;
+  scale: 1;
+}
+.g2-sytuacje-tytul {
+  max-width: 19ch;
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
+  line-height: 1.1;
+}
+.g2-sytuacje-zakladki {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 30rem;
+}
+/* Bez JS zakładki nic nie robią, więc ich nie pokazujemy: wszystkie opisy są niżej, jeden pod drugim */
+html:not(.js) .g2-sytuacje-zakladki {
+  display: none;
+}
+.g2-sytuacje-zakladki button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3rem;
+  padding: 0.5rem 1rem 0.5rem 0.8rem;
+  border: 1px solid rgb(252 249 243 / 0.24);
+  border-radius: 999px;
+  background: rgb(252 249 243 / 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--biel-ciepla);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: left;
+  transition:
+    background-color 0.35s var(--ruch),
+    color 0.35s var(--ruch),
+    border-color 0.35s var(--ruch);
+}
+.g2-sytuacje-zakladki button:hover {
+  border-color: rgb(252 249 243 / 0.6);
+  background: rgb(252 249 243 / 0.18);
+}
+.g2-sytuacje-zakladki button[aria-selected='true'] {
+  border-color: var(--biel-ciepla);
+  background: var(--biel-ciepla);
+  color: var(--granat-800);
+}
+/* Znacznik: puste kółko, a przy wybranej sytuacji rude słońce */
+.g2-znacznik {
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition:
+    background-color 0.35s,
+    border-color 0.35s,
+    box-shadow 0.35s,
+    scale 0.35s var(--ruch);
+}
+[aria-selected='true'] > .g2-znacznik {
+  border-color: var(--rudy-500);
+  background: var(--rudy-500);
+  box-shadow: 0 0 0 0.3rem rgb(210 89 34 / 0.22);
+  scale: 1.15;
+}
+.g2-sytuacje-panele {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: auto;
+}
+.g2-sytuacje-panele [role='tabpanel'] {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 34rem;
+}
+.g2-sytuacje-panele h3 {
+  font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.g2-sytuacje-panele p {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  color: var(--granat-50);
+}
+.g2-sytuacje-panele [role='tabpanel']:focus-visible {
+  outline-color: var(--biel-ciepla);
+}
+.js .g2-sytuacje-panele [role='tabpanel']:not([hidden]) {
+  animation: g2-panel 0.6s var(--ruch) both;
+}
+@keyframes g2-panel {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+}
+
+/* Pasek logotypów */
+.g2-logotypy-pasek {
+  padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: var(--r-kafel);
+  background: color-mix(in srgb, var(--biel) 60%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(30 40 53 / 0.06);
+}
+.g2-logotypy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2.5rem;
+}
+.g2-logotypy img {
+  width: auto;
+  height: clamp(1.35rem, 2.4vw, 1.9rem);
+  max-width: 8rem;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+.g2-logotypy img:hover {
+  filter: none;
+  opacity: 1;
+}
+@media (max-width: 61.99rem) {
+  .g2-logotypy {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    justify-items: center;
+  }
+  .g2-logotypy img {
+    max-width: 100%;
+  }
+}
+@media (min-width: 62rem) {
+  .g2-start-uklad {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    min-height: min(calc(100svh - 7rem), 52rem);
+  }
+  .g2-sytuacje {
+    min-height: 0;
+  }
+}
+
+/* ---------- 2. „Przed” i „Po” ---------- */
+.g2-przedpo .przedpo {
+  position: relative;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(1.5rem, 5vw, 5rem);
+  max-width: 62rem;
+  margin-inline: auto;
+}
+.g2-przedpo .przedpo-plan {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1rem;
+}
+.g2-przedpo .przedpo-plan figcaption {
+  align-self: flex-start;
+  padding: 0.3rem 0.95rem;
+  border-radius: 999px;
+  background: var(--granat-50);
+  color: var(--granat-800);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.g2-przedpo .przedpo-po figcaption {
+  background: var(--rudy-50);
+  color: var(--rudy-700);
+}
+.g2-przedpo .pp-hala {
+  fill: var(--biel-ciepla);
+}
+/* Strzałka z księgi znaku między rzutami */
+@media (min-width: 40rem) {
+  .g2-przedpo .przedpo::after {
+    content: '▸';
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--rudy-500);
+    color: var(--biel);
+    font-size: 1.25rem;
+    translate: -50% -50%;
+    box-shadow: 0 0 0 0.4rem var(--biel);
+  }
+}
+
+/* ---------- 3. Oś strony: najpierw proces, potem technologia ---------- */
+.g2-os {
+  display: grid;
+  gap: 2rem;
+  min-height: clamp(30rem, 42vw, 38rem);
+  padding: clamp(1.75rem, 5vw, 4.5rem);
+}
+.g2-os-tresc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.5rem;
+  align-content: center;
+}
+.g2-os h2 {
+  font-size: clamp(2.75rem, 1rem + 6.2vw, 6.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+.g2-os h2 span {
+  display: block;
+}
+.g2-os h2 span + span {
+  color: var(--rudy-200);
+}
+.g2-os-lead {
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  color: var(--granat-200);
+}
+/* Scena: słońce wschodzi nad wodą. Kafel ucina ją do krawędzi. */
+.g2-os-scena {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 15rem;
+  margin: 0 calc(-1 * clamp(1.75rem, 5vw, 4.5rem)) calc(-1 * clamp(1.75rem, 5vw, 4.5rem));
+}
+.g2-os-niebo {
+  position: relative;
+  overflow: hidden;
+}
+.g2-os-slonce {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(10rem, 24vw, 21rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  translate: -50% 42%;
+  box-shadow: 0 0 0 clamp(0.6rem, 1.2vw, 1rem) rgb(210 89 34 / 0.16);
+}
+.g2-os-woda {
+  height: clamp(4rem, 8vw, 7rem);
+  margin-top: 0.4rem;
+  color: rgb(252 249 243 / 0.26);
+}
+/* Jedyny mocniejszy ruch strony: słońce wschodzi, gdy kafel wjedzie na ekran */
+@media (prefers-reduced-motion: no-preference) {
+  .js .g2-os .g2-os-slonce {
+    translate: -50% 105%;
+    transition: translate 2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s;
+  }
+  .js .g2-os.widac .g2-os-slonce {
+    translate: -50% 42%;
+  }
+  .js .g2-os .g2-os-woda {
+    clip-path: inset(0 50%);
+    transition: clip-path 1.6s var(--ruch) 0.2s;
+  }
+  .js .g2-os.widac .g2-os-woda {
+    clip-path: inset(0);
+  }
+}
+.g2-os-kroki {
+  display: grid;
+  gap: var(--przerwa);
+  margin-top: var(--przerwa);
+}
+.g2-os-krok {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  overflow: visible;
+}
+/* Każdy kafel ma własną warstwę (przez animację wejścia), więc strzałkę wyciągamy nad następny kafel */
+.g2-os-krok:nth-child(1) {
+  z-index: 3;
+}
+.g2-os-krok:nth-child(2) {
+  z-index: 2;
+}
+.g2-os-krok .g2-liczba-nr {
+  margin-bottom: 0.75rem;
+}
+.g2-os-krok h3 {
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+}
+.g2-os-krok p {
+  color: var(--granat-500);
+}
+/* Strzałki „▸” łączą kroki metody (okruszki z księgi znaku) */
+.g2-os-krok:not(:last-child)::after {
+  content: '▸';
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  color: var(--biel);
+  font-size: 1.5rem;
+  line-height: 1;
+  translate: -50% calc(50% + var(--przerwa) / 2);
+  rotate: 90deg;
+  box-shadow: 0 0 0 0.35rem var(--biel-ciepla);
+}
+@media (min-width: 48rem) {
+  .g2-os-kroki {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .g2-os-krok:not(:last-child)::after {
+    top: 50%;
+    left: auto;
+    right: 0;
+    bottom: auto;
+    translate: calc(50% + var(--przerwa) / 2) -50%;
+    rotate: none;
+  }
+}
+@media (min-width: 62rem) {
+  .g2-os {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 0;
+  }
+  .g2-os-scena {
+    margin: calc(-1 * clamp(1.75rem, 5vw, 4.5rem)) calc(-1 * clamp(1.75rem, 5vw, 4.5rem)) calc(-1 * clamp(1.75rem, 5vw, 4.5rem)) 0;
+  }
+}
+
+/* ---------- 4. Co zyskujesz ---------- */
+.g2-zyski-siatka {
+  display: grid;
+  gap: var(--przerwa);
+}
+.g2-zyski-film {
+  min-height: 18rem;
+  padding: 0;
+  background: var(--granat-800);
+}
+.g2-zyski-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.g2-zysk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.g2-zysk-gora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: auto;
+  padding-bottom: 1.5rem;
+}
+.g2-zysk-zakladka {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: var(--granat-50);
+  color: var(--granat-800);
+  font-size: var(--maly);
+  font-weight: 600;
+}
+.g2-zielony .g2-zysk-zakladka {
+  background: var(--biel);
+}
+.g2-zysk h3 {
+  font-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.75rem);
+}
+.g2-zysk-tekst {
+  color: var(--granat-500);
+}
+.g2-zielony .g2-zysk-tekst {
+  color: var(--zielen-900);
+}
+@media (min-width: 48rem) {
+  .g2-zyski-siatka {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .g2-zyski-film {
+    grid-column: 1 / -1;
+    min-height: 24rem;
+  }
+}
+@media (min-width: 62rem) {
+  .g2-zyski-siatka {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .g2-zyski-film {
+    grid-column: 1 / 7;
+    grid-row: 1 / 3;
+    min-height: 30rem;
+  }
+  .g2-zysk-0 {
+    grid-column: 7 / 13;
+  }
+  .g2-zysk-1 {
+    grid-column: 7 / 10;
+  }
+  .g2-zysk-2 {
+    grid-column: 10 / 13;
+  }
+}
+
+/* ---------- 5. Technologia: mozaika ---------- */
+.g2-tech-siatka {
+  display: grid;
+  gap: var(--przerwa);
+}
+.g2-tech-glowka {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.g2-tech-glowka h2 {
+  font-size: var(--h2);
+}
+.g2-tech-stopka {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  font-weight: 500;
+  font-size: 1.0625rem;
+}
+.g2-tech-stopka .link {
+  color: var(--zielen-900);
+  font-size: 1.1875rem;
+}
+.g2-obszar {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 22rem;
+  padding: 0;
+  background: var(--granat-950);
+  color: var(--biel-ciepla);
+  text-decoration: none;
+}
+.g2-obszar-zdjecie {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.g2-obszar-zdjecie img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.g2-obszar-zdjecie::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(16 23 32 / 0) 30%, rgb(16 23 32 / 0.7) 58%, rgb(16 23 32 / 0.94) 100%);
+}
+/* Jedno zdjęcie w duotonie granatowym (księga znaku) */
+.g2-duoton {
+  background: var(--granat-500);
+}
+.g2-duoton img {
+  filter: grayscale(1) contrast(1.1) brightness(1.05);
+  mix-blend-mode: multiply;
+}
+.g2-obszar-tresc {
+  display: grid;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+.g2-obszar h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem);
+  letter-spacing: -0.03em;
+}
+.g2-obszar h3::after {
+  content: '→';
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--biel-ciepla);
+  color: var(--granat-800);
+  font-size: 1.1rem;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    translate 0.3s var(--ruch);
+}
+.g2-obszar:hover h3::after {
+  background: var(--rudy-500);
+  color: var(--biel);
+  translate: 0.2rem 0;
+}
+.g2-obszar p {
+  max-width: 30rem;
+  color: var(--granat-50);
+  font-size: 1rem;
+}
+.g2-obszar:focus-visible {
+  outline-offset: 4px;
+}
+@media (min-width: 48rem) {
+  .g2-tech-siatka {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .g2-tech-glowka {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 62rem) {
+  .g2-tech-siatka {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .g2-tech-glowka {
+    grid-column: 1 / 6;
+  }
+  .g2-obszar-0 {
+    grid-column: 6 / 13;
+    min-height: 28rem;
+  }
+  .g2-obszar-1 {
+    grid-column: 1 / 6;
+  }
+  .g2-obszar-2 {
+    grid-column: 6 / 9;
+  }
+  .g2-obszar-3 {
+    grid-column: 9 / 13;
+  }
+}
+
+/* ---------- 6. Kalkulator ---------- */
+.g2-kalk-kafel .g2-glowka {
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+.kalk {
+  gap: var(--przerwa);
+}
+.kalk-form {
+  border: 0;
+  border-radius: calc(var(--r-kafel) - 0.5rem);
+  background: var(--biel-ciepla);
+}
+.kalk-tytul {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+}
+.pole input,
+.pole select,
+.pole textarea {
+  border-radius: 0.9rem;
+}
+.kalk-wynik {
+  min-height: 18rem;
+  padding-bottom: 10rem;
+  align-content: start;
+  border-radius: calc(var(--r-kafel) - 0.5rem);
+}
+.kalk-wynik > :not(.g2-kalk-scena) {
+  position: relative;
+  z-index: 1;
+}
+.g2-kalk-scena {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9rem;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  pointer-events: none;
+}
+.g2-kalk-niebo {
+  position: relative;
+  overflow: hidden;
+}
+/* Małe słońce: im większy potencjał, tym wyżej wschodzi */
+.g2-kalk-slonce {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  translate: -50% 78%;
+  transition:
+    translate 1.2s var(--ruch),
+    scale 1.2s var(--ruch),
+    box-shadow 1.2s var(--ruch);
+}
+.g2-kalk-woda {
+  height: 2.75rem;
+  margin-top: 0.25rem;
+  color: rgb(252 249 243 / 0.35);
+  transition: color 0.5s;
+}
+.kalk-wynik[data-poziom] .g2-kalk-woda {
+  color: var(--granat-800);
+}
+.kalk-wynik[data-poziom='niski'] .g2-kalk-slonce {
+  translate: -50% 62%;
+  scale: 0.85;
+}
+.kalk-wynik[data-poziom='umiarkowany'] .g2-kalk-slonce {
+  translate: -50% 28%;
+}
+.kalk-wynik[data-poziom='wysoki'] .g2-kalk-slonce {
+  translate: -50% -8%;
+  scale: 1.1;
+  box-shadow: 0 0 0 0.6rem rgb(210 89 34 / 0.18);
+}
+.kalk-wynik[data-poziom='duzy'] .g2-kalk-slonce {
+  translate: -50% -8%;
+  scale: 1.25;
+  box-shadow:
+    0 0 0 0.6rem rgb(210 89 34 / 0.2),
+    0 0 0 1.3rem rgb(210 89 34 / 0.1);
+}
+
+/* ---------- 7. Efekt (rudy kafel) ---------- */
+.g2-efekt-siatka {
+  display: grid;
+  gap: var(--przerwa);
+}
+.g2-efekt-tresc {
+  display: grid;
+  gap: 1.5rem;
+  align-content: end;
+  min-height: 24rem;
+}
+.g2-efekt-tresc h2 {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 1.3rem + 4vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--biel);
+}
+/* Na rudym tylko duży tekst (czytelność): wstęp w rozmiarze 1,5 rem */
+.g2-efekt-lead {
+  max-width: 36rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.g2-efekt-zdjecie {
+  min-height: 20rem;
+  padding: 0;
+}
+.g2-efekt-zdjecie img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 50%;
+}
+.g2-efekt-lista {
+  display: grid;
+  gap: var(--przerwa);
+}
+.g2-efekt-lista li {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.g2-kropka {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0 0.35rem var(--rudy-50);
+}
+.g2-efekt-lista h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+}
+.g2-efekt-lista p {
+  color: var(--granat-500);
+}
+@media (min-width: 48rem) {
+  .g2-efekt-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 62rem) {
+  .g2-efekt-siatka {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .g2-efekt-tresc {
+    grid-column: 1 / 8;
+    min-height: 32rem;
+  }
+  .g2-efekt-zdjecie {
+    grid-column: 8 / 13;
+  }
+  .g2-efekt-lista {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- 8. Realizacje ---------- */
+.g2-real-glowka {
+  display: grid;
+  gap: 1.25rem;
+  align-items: end;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+.g2-real-glowka .g2-glowka {
+  margin-bottom: 0;
+}
+.g2-real-glowka .przycisk {
+  justify-self: start;
+}
+.g2-real-lista {
+  display: grid;
+  gap: var(--przerwa);
+}
+.g2-realizacja {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+}
+.g2-realizacja-kadr {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--r-kafel) - 0.6rem);
+}
+/* Kadry z filmów mają napisy u dołu: tniemy szerzej, od góry */
+.g2-realizacja-kadr img {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.g2-realizacja-kadr .film-przycisk {
+  left: 0.75rem;
+  bottom: 0.75rem;
+}
+.g2-realizacja-tresc {
+  display: grid;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1rem, 2vw, 1.4rem) clamp(1rem, 2vw, 1.4rem);
+}
+.g2-realizacja-meta {
+  color: var(--rudy-200);
+  font-size: var(--maly);
+  font-weight: 600;
+}
+.g2-realizacja-liczba {
+  font-weight: 900;
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--biel-ciepla);
+}
+.g2-realizacja-opis {
+  color: var(--granat-200);
+}
+@media (min-width: 48rem) {
+  .g2-real-glowka {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 62rem) {
+  .kalk-wynik {
+    min-height: 24rem;
+  }
+  .g2-realizacja-kadr img {
+    aspect-ratio: 2.3 / 1;
+  }
+  .g2-real-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 9. Dla kogo ma sens + trzy liczby ---------- */
+.g2-pasuje-siatka {
+  display: grid;
+  gap: var(--przerwa);
+}
+.g2-pasuje .lista {
+  gap: 1.5rem;
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+}
+.g2-pasuje .lista-tytul {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  letter-spacing: -0.035em;
+}
+.g2-pasuje .lista-nie .punkty > li {
+  color: var(--granat-800);
+}
+.g2-trzy {
+  display: grid;
+  gap: 1.75rem;
+}
+.g2-trzy-wstep {
+  max-width: 16ch;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.g2-trzy-lista {
+  display: grid;
+  gap: var(--przerwa);
+  counter-reset: g2-trzy;
+}
+.g2-trzy-lista li {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1.25rem 1.4rem;
+  border-radius: calc(var(--r-kafel) - 0.5rem);
+  background: rgb(252 249 243 / 0.07);
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  counter-increment: g2-trzy;
+}
+.g2-trzy-lista li::before {
+  content: counter(g2-trzy);
+  font-weight: 900;
+  font-size: 3rem;
+  line-height: 0.9;
+  color: var(--rudy-200);
+}
+.g2-trzy-dol {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+.g2-trzy-stopka {
+  max-width: 34rem;
+  color: var(--granat-200);
+}
+@media (min-width: 48rem) {
+  .g2-pasuje-siatka {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .g2-trzy {
+    grid-column: 1 / -1;
+  }
+  .g2-trzy-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 62rem) {
+  .g2-trzy {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr);
+    gap: 2rem 3rem;
+  }
+  .g2-trzy-dol {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+/* ---------- 10. Pięć kroków: pozioma ścieżka ---------- */
+.g2-sciezka {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 19rem);
+  gap: var(--przerwa);
+  margin-inline: calc(-1 * var(--margines));
+  padding: 0.5rem var(--margines) 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--margines);
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--granat-200) transparent;
+}
+.g2-sciezka:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--r-kafel);
+}
+.g2-krok {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  scroll-snap-align: start;
+  overflow: visible;
+}
+/* Linia ścieżki: przerywana jak droga po towar na rzucie hali */
+.g2-krok:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--kafel-pad) + 1.6rem);
+  left: calc(var(--kafel-pad) + 3.6rem);
+  right: calc(-1 * var(--przerwa) - var(--kafel-pad));
+  border-top: 2.5px dotted var(--rudy-500);
+  z-index: 2;
+  pointer-events: none;
+}
+.g2-krok-nr {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  color: var(--biel);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow 0.4s var(--ruch);
+}
+.g2-krok:hover .g2-krok-nr {
+  box-shadow: 0 0 0 0.45rem rgb(210 89 34 / 0.18);
+}
+.g2-krok h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.4375rem);
+}
+.g2-krok p {
+  color: var(--granat-500);
+  font-size: 1rem;
+}
+.g2-krok:last-child {
+  background: var(--zielen-50);
+}
+@media (min-width: 48rem) {
+  .g2-sciezka {
+    grid-auto-columns: 42%;
+  }
+}
+@media (min-width: 62rem) {
+  .g2-sciezka {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+/* ---------- 11. Pytania (wspólny komponent, także na podstronach) ---------- */
+.s-faq > .s-w {
+  gap: var(--przerwa);
+}
+.s-faq .s-tresc {
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.s-faq .s-glowka h2 {
+  font-size: var(--h2);
+}
+.faq {
+  border-top: 0;
+}
+.faq-pytanie {
+  border-bottom-color: var(--granat-50);
+}
+.faq-pytanie:last-child {
+  border-bottom: 0;
+}
+.faq-znak {
+  border-color: var(--granat-200);
+}
+.faq-pytanie summary:focus-visible {
+  outline-offset: 2px;
+  border-radius: 0.75rem;
+}
+.faq-bok {
+  position: relative;
+  overflow: hidden;
+  align-content: start;
+  gap: 1.1rem;
+  padding: var(--kafel-pad) var(--kafel-pad) calc(var(--kafel-pad) + 6rem);
+  border-radius: var(--r-kafel);
+  box-shadow: var(--cien);
+}
+.faq-bok h3 {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.faq-bok .przyciski {
+  position: relative;
+  z-index: 1;
+}
+/* Słońce wschodzi w rogu ramki bocznej */
+.faq-bok::after {
+  content: '';
+  position: absolute;
+  right: -2.5rem;
+  bottom: -4.5rem;
+  width: 10rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+.g2-faq .s-faq {
+  margin-top: var(--blok);
+  padding-block: 0;
+  background: none;
+}
+@media (min-width: 62rem) {
+  .s-faq.s-dwie > .s-w {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr);
+    align-items: start;
+    gap: var(--przerwa);
+  }
+  .s-faq .faq-bok {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+/* ---------- 12. Zamknięcie ---------- */
+.g2-final-kafel {
+  display: grid;
+  padding-bottom: 0;
+  text-align: center;
+}
+.g2-final-tresc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+}
+.g2-final-tresc h2 {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 1.2rem + 5vw, 5.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+.g2-final-tresc p {
+  max-width: 36rem;
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.3125rem);
+  color: var(--granat-500);
+}
+.g2-final-tresc .przycisk {
+  margin-top: 0.5rem;
+}
+.g2-final-scena {
+  display: grid;
+  grid-template-rows: clamp(7rem, 16vw, 13rem) auto;
+  margin: clamp(1.5rem, 4vw, 3rem) calc(-1 * var(--kafel-pad)) 0;
+}
+.g2-final-niebo {
+  position: relative;
+  overflow: hidden;
+}
+.g2-final-slonce {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(11rem, 28vw, 24rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  translate: -50% 50%;
+}
+.g2-final-woda {
+  height: clamp(3.5rem, 8vw, 6.5rem);
+  margin-top: 0.4rem;
+  color: var(--granat-800);
+}
+
+/* ---------- Stopka: duży granatowy kafel ---------- */
+.stopka {
+  position: relative;
+  overflow: hidden;
+  width: min(100% - 2 * var(--margines), var(--szer));
+  margin: var(--blok) auto 0.75rem;
+  border-radius: var(--r-kafel);
+  background: var(--granat-800);
+}
+.w2-podstrona .stopka {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.stopka::before {
+  content: '';
+  position: absolute;
+  top: -7rem;
+  right: -7rem;
+  width: 18rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  opacity: 0.95;
+}
+@media (max-width: 47.99rem) {
+  .stopka::before {
+    top: -5.5rem;
+    right: -5.5rem;
+    width: 10rem;
+  }
+}
+.stopka-w {
+  position: relative;
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem) 2rem;
+}
+.stopka-haslo {
+  max-width: 12ch;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.stopka-kolumna h2 {
+  color: var(--granat-200);
+}
+.stopka-dol {
+  color: var(--granat-200);
+  border-top-color: rgb(252 249 243 / 0.14);
+}
+@media (min-width: 62rem) {
+  .stopka-kolumny {
+    padding-top: 6rem;
+  }
+}
+
+/* =====================================================================
+   PODSTRONY: te same kafle i promienie
+   ===================================================================== */
+.podstrona > .s {
+  padding-block: clamp(1.5rem, 3.5vw, 3rem);
+}
+.podstrona > .s:first-child {
+  padding-top: var(--przerwa);
+}
+.podstrona .s-glowka h2,
+.podstrona .s-tytul {
+  font-size: var(--h2);
+}
+
+/* Wstęp podstrony: duży kafel z tekstem i zdjęciem */
+.s-wstep > .s-w {
+  width: min(100% - 2 * var(--margines), var(--szer));
+  max-width: none;
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.s-wstep.ma-obraz > .s-w {
+  padding: 0.75rem;
+}
+/* Wstęp bez zdjęcia: słońce wschodzi w prawym dolnym rogu kafla */
+.s-wstep:not(.ma-obraz) > .s-w {
+  position: relative;
+  overflow: hidden;
+}
+.s-wstep:not(.ma-obraz) .wstep-tresc {
+  position: relative;
+  z-index: 1;
+}
+.s-wstep:not(.ma-obraz) > .s-w::after {
+  content: '';
+  position: absolute;
+  right: clamp(-3rem, -2vw, -1rem);
+  bottom: clamp(-6rem, -6vw, -3rem);
+  width: clamp(7rem, 20vw, 17rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0 clamp(0.6rem, 1.2vw, 1rem) var(--rudy-50);
+}
+@media (max-width: 47.99rem) {
+  .s-wstep:not(.ma-obraz) > .s-w {
+    padding-bottom: calc(var(--kafel-pad) + 3rem);
+  }
+}
+.s-wstep.ma-obraz .wstep-tresc {
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+.wstep-tytul {
+  font-size: clamp(2.375rem, 1.3rem + 3.4vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.s-wstep .nadtytul {
+  justify-self: start;
+  padding: 0.35rem 0.9rem 0.35rem 0.45rem;
+  border-radius: 999px;
+  background: var(--rudy-50);
+  color: var(--rudy-700);
+  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.s-wstep .nadtytul::before {
+  content: '';
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+.wstep-obraz {
+  position: relative;
+  height: 100%;
+}
+.wstep-obraz img {
+  height: 100%;
+  min-height: 18rem;
+  aspect-ratio: 5 / 4;
+  border-radius: calc(var(--r-kafel) - 0.5rem);
+}
+/* Słońce w rogu zdjęcia wstępu */
+.wstep-obraz::after {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: clamp(2.5rem, 4vw, 3.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0 0.35rem rgb(252 249 243 / 0.85);
+}
+.kotwice a {
+  background: var(--biel-ciepla);
+  border-color: transparent;
+}
+.kotwice a:hover {
+  border-color: var(--rudy-500);
+}
+@media (min-width: 62rem) {
+  .s-wstep.ma-obraz > .s-w {
+    align-items: stretch;
+  }
+  .s-wstep.ma-obraz .wstep-tresc {
+    align-self: center;
+  }
+}
+
+/* Sekcje na kolorowym tle (granat, zieleń) zamieniamy na kafle wewnątrz strony */
+.podstrona > .ton-ciemny,
+.podstrona > .ton-zielony,
+.podstrona > .s-listy {
+  background: none;
+}
+.podstrona > .ton-ciemny > .s-w,
+.podstrona > .ton-zielony > .s-w {
+  width: min(100% - 2 * var(--margines), var(--szer));
+  max-width: none;
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--granat-800);
+  box-shadow: var(--cien);
+}
+.podstrona > .ton-zielony > .s-w {
+  background: var(--zielen-50);
+}
+
+/* Karty: kafle bez obramowań, z miękkim cieniem */
+.karty {
+  gap: var(--przerwa);
+}
+.karta {
+  border: 0;
+  border-radius: var(--r-kafel);
+  box-shadow: var(--cien);
+  transition:
+    transform 0.45s var(--ruch),
+    box-shadow 0.45s var(--ruch);
+}
+.karta:hover {
+  transform: translateY(-0.3rem);
+  box-shadow: var(--cien-mocny);
+}
+.karta-media {
+  overflow: hidden;
+  margin: 0.5rem 0.5rem 0;
+  border-radius: calc(var(--r-kafel) - 0.5rem);
+}
+.karta-media img,
+.karta-media video {
+  transition: scale 0.9s var(--ruch);
+}
+.karta:hover .karta-media img {
+  scale: 1.045;
+}
+.karta-tytul {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+}
+.karta-liczba {
+  font-size: clamp(2.5rem, 1.8rem + 2.5vw, 3.75rem);
+  color: var(--rudy-500);
+}
+.karta-tekst2 {
+  border-top: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  background: var(--biel-ciepla);
+  color: var(--granat-800);
+}
+.ton-ciemny .karta {
+  box-shadow: none;
+}
+.ton-ciemny .karta-tekst2 {
+  background: rgb(252 249 243 / 0.08);
+  color: var(--biel-ciepla);
+}
+.pary {
+  border-top: 0;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--biel-ciepla);
+}
+.ton-ciemny .pary {
+  background: rgb(252 249 243 / 0.08);
+}
+.s-media img,
+.s-media video,
+.tekst-media img,
+.tekst-media video,
+.galeria img {
+  border-radius: var(--r-kafel);
+}
+.lancuch li {
+  position: relative;
+}
+.lancuch li:not(:last-child) {
+  margin-right: 0.75rem;
+}
+.lancuch li:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  right: -1.05rem;
+  margin: 0;
+  translate: 0 -50%;
+}
+
+/* Kroki: każdy krok to kafel z rudym kołem */
+.kroki {
+  gap: var(--przerwa);
+}
+.krok {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.krok-nr {
+  width: 3.2rem;
+  height: 3.2rem;
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+.ton-ciemny .krok {
+  background: rgb(252 249 243 / 0.06);
+  box-shadow: none;
+}
+@media (min-width: 62rem) {
+  .s-kroki:not(.s-dwie) .krok:not(:last-child)::after {
+    top: calc(clamp(1.25rem, 2.5vw, 1.75rem) + 1.6rem);
+    left: calc(clamp(1.25rem, 2.5vw, 1.75rem) + 3.6rem);
+    right: calc(-1 * var(--przerwa) - 0.5rem);
+    height: 0;
+    border-top: 2.5px dotted var(--rudy-500);
+    background: none;
+    z-index: 1;
+  }
+}
+
+/* Liczby: granatowe kafle */
+.s-liczby {
+  --tekst: var(--granat-800);
+  --tekst-2: var(--granat-500);
+  --akcent-mocny: var(--rudy-700);
+  background: none;
+}
+.liczby {
+  gap: var(--przerwa);
+}
+.liczba {
+  --liczba: var(--biel-ciepla);
+  --tekst-2: var(--granat-200);
+  --akcent-mocny: var(--rudy-200);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-top: 0;
+  border-radius: var(--r-kafel);
+  background: var(--granat-800);
+  color: var(--biel-ciepla);
+}
+.liczba::before {
+  content: '';
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+.liczba-wartosc {
+  color: var(--biel-ciepla);
+}
+.liczba .liczba-opis {
+  color: var(--granat-200);
+}
+
+/* Realizacje (pełne): każda w swoim kafelku */
+.realizacje {
+  gap: var(--przerwa);
+}
+.realizacja {
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.realizacja + .realizacja {
+  padding-top: clamp(1rem, 2.5vw, 2rem);
+  border-top: 0;
+}
+.ton-ciemny .realizacja {
+  background: rgb(252 249 243 / 0.06);
+  box-shadow: none;
+}
+.realizacja-media img {
+  border-radius: calc(var(--r-kafel) - 0.5rem);
+}
+.realizacja-media img.kadr-napisy {
+  aspect-ratio: 2.3 / 1;
+}
+/* Tytuł tabeli nie może przyklejać się do tabeli (obok siebie stoją dopiero od 62rem) */
+.tabela-opis-sekcji {
+  margin-bottom: clamp(1.25rem, 3vw, 2.5rem);
+}
+@media (min-width: 62rem) {
+  .s-tabela:has(.tabela-parametry) .tabela-opis-sekcji {
+    margin-bottom: 0;
+  }
+}
+.realizacja-nazwa {
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 3.5rem);
+  letter-spacing: -0.04em;
+}
+.realizacja-liczby {
+  gap: 0.6rem;
+}
+.realizacja-liczby .liczba {
+  padding: 1.1rem 1.25rem;
+}
+.ton-ciemny .realizacja-liczby .liczba {
+  background: var(--granat-950);
+}
+.realizacja-kafel {
+  padding: 0.5rem 0.5rem 1.4rem;
+  border: 0;
+  border-radius: var(--r-kafel);
+  box-shadow: var(--cien);
+  transition:
+    transform 0.45s var(--ruch),
+    box-shadow 0.45s var(--ruch);
+}
+.realizacja-kafel:hover {
+  transform: translateY(-0.3rem);
+  box-shadow: var(--cien-mocny);
+}
+.realizacja-kafel > :not(.realizacja-media) {
+  margin-inline: 0.9rem;
+}
+.realizacja-kafel .realizacja-media {
+  margin: 0 0 0.75rem;
+  overflow: hidden;
+  border-radius: calc(var(--r-kafel) - 0.5rem);
+}
+.realizacja-kafel .realizacja-media img {
+  border-radius: 0;
+}
+.realizacja-kafel .liczba-opis {
+  color: var(--granat-500);
+}
+.ton-ciemny .realizacja-kafel .liczba-opis {
+  color: var(--granat-200);
+}
+.realizacja-kafel .liczba-wartosc {
+  color: var(--rudy-500);
+  font-size: 2rem;
+}
+.ton-ciemny .realizacja-kafel .liczba-wartosc {
+  color: var(--rudy-200);
+}
+
+/* Listy „tak / nie”: dwa kafle (zielony i biały) */
+.s-listy .lista {
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.s-listy .lista-tak {
+  background: var(--zielen-50);
+  box-shadow: none;
+}
+.lista-tytul {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.kafel {
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.pasek-udzialu span {
+  border-radius: 999px;
+  padding-inline: 1.25rem;
+}
+/* Na wąskim ekranie pasek proporcji łamie się na dwie linie zamiast wystawać */
+@media (max-width: 40rem) {
+  .pasek-udzialu {
+    flex-wrap: wrap;
+  }
+  .pasek-udzialu span {
+    min-width: 0;
+  }
+}
+
+/* Tabele */
+.tabela-ramka {
+  border: 0;
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.tabela th,
+.tabela td {
+  padding: 1.1rem 1.4rem;
+}
+.tabela tbody tr + tr > * {
+  border-top-color: var(--granat-50);
+}
+.tabela tbody tr:hover > * {
+  background: var(--biel-ciepla);
+}
+.tabela thead th:first-child {
+  border-top-left-radius: var(--r-kafel);
+}
+.tabela thead th:last-child {
+  border-top-right-radius: var(--r-kafel);
+}
+
+/* Pliki, osoby, ramki, kanały kontaktu: miękkie kafle */
+.pliki,
+.osoby,
+.ramki {
+  gap: var(--przerwa);
+}
+.plik,
+.osoba,
+.ramka {
+  border: 0;
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.plik {
+  padding: clamp(1.5rem, 3vw, 2rem);
+}
+.plik-format {
+  border-radius: 999px;
+  padding-inline: 0.8rem;
+  background: var(--rudy-50);
+  color: var(--rudy-700);
+}
+.kanaly {
+  gap: var(--przerwa);
+}
+.kanal {
+  padding: 1.5rem;
+  border-top: 0;
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.kanal::before {
+  content: '';
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-bottom: 0.6rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+
+/* Formularze w kaflu */
+.s-formularz > .s-w {
+  width: min(100% - 2 * var(--margines), var(--szer));
+  max-width: none;
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+.s-formularz .pole input,
+.s-formularz .pole select,
+.s-formularz .pole textarea {
+  background: var(--biel-ciepla);
+  border-color: transparent;
+}
+.s-formularz .pole input:hover,
+.s-formularz .pole textarea:hover {
+  border-color: var(--granat-200);
+}
+
+/* „Przed” i „Po” oraz kalkulator na podstronach: w kaflu */
+.s-przedpo > .s-w,
+.s-kalkulator > .s-w {
+  width: min(100% - 2 * var(--margines), var(--szer));
+  max-width: none;
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+
+/* Strona prawna */
+.s-prawne > .s-w {
+  width: min(100% - 2 * var(--margines), 52rem);
+  max-width: none;
+  padding: var(--kafel-pad);
+  border-radius: var(--r-kafel);
+  background: var(--biel);
+  box-shadow: var(--cien);
+}
+
+/* Wezwanie do rozmowy: rudy kafel z zaokrągleniem i wschodzącym słońcem */
+.s-cta {
+  background: none;
+  padding-block: clamp(1.5rem, 3.5vw, 3rem) 0;
+}
+.s-cta > .s-w {
+  width: min(100% - 2 * var(--margines), var(--szer));
+  max-width: none;
+  overflow: hidden;
+  padding: clamp(2.5rem, 6vw, 5rem) var(--kafel-pad) clamp(7rem, 12vw, 9.5rem);
+  border-radius: var(--r-kafel);
+  background: var(--rudy-500);
+  color: var(--rudy-900);
+}
+.cta-tytul {
+  position: relative;
+  z-index: 1;
+  color: var(--biel);
+  letter-spacing: -0.045em;
+}
+/* Na rudym tylko duży tekst: wstęp w rozmiarze 1,5 rem */
+.cta-tekst {
+  position: relative;
+  z-index: 1;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.s-cta .przycisk {
+  position: relative;
+  z-index: 1;
+}
+.cta-slonce {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(9rem, 20vw, 15rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rudy-700);
+  translate: -50% 55%;
+  box-shadow:
+    0 0 0 1.25rem rgb(163 57 8 / 0.35),
+    0 0 0 2.5rem rgb(163 57 8 / 0.15);
+}
+
+/* Okruszki */
+.okruszki li::after {
+  content: '▸';
+}
+.okruszki a {
+  color: var(--granat-500);
+}
+
+/* ---------- Runda 2: poprawki z przeglądu zrzutów ---------- */
+
+/* Realizacja w granatowej sekcji: sekcja jest już kaflem, więc karta nie dokłada drugiej ramki */
+.podstrona > .ton-ciemny .realizacja {
+  padding: 0;
+  background: none;
+}
+
+/* Skróty realizacji: przy siedmiu pozycjach układ 4 + 3 zamiast 5 + 2 */
+@media (min-width: 62rem) {
+  .realizacje-skrot:has(> :nth-child(7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Kafel bez zdjęcia i bez liczby dostaje słońce w rogu, żeby nie świecił pustką obok kafli ze zdjęciem */
+@media (min-width: 48rem) {
+  .realizacja-kafel:not(.ma-obraz):not(:has(.liczba-wartosc)) {
+    position: relative;
+    overflow: hidden;
+    min-height: 9rem;
+  }
+  .realizacja-kafel:not(.ma-obraz):not(:has(.liczba-wartosc))::after {
+    content: '';
+    position: absolute;
+    right: 1.25rem;
+    bottom: 0;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--rudy-500);
+    translate: 0 50%;
+    transition: translate 0.45s var(--ruch);
+  }
+  .realizacja-kafel:not(.ma-obraz):not(:has(.liczba-wartosc)):hover::after {
+    translate: 0 35%;
+  }
+}
+
+/* Pliki: od pięciu pozycji trzy kolumny (3 + 3 zamiast 4 + 2) */
+@media (min-width: 62rem) {
+  .pliki:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tabela porównawcza na telefonie przewija się w bok: cień przy krawędzi pokazuje, że jest dalej */
+@media (max-width: 61.99rem) {
+  .tabela-ramka:has(.tabela-porownanie) {
+    background:
+      linear-gradient(to right, var(--biel) 30%, rgb(255 255 255 / 0)) left center / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--biel) 30%, rgb(255 255 255 / 0)) right center / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(31 41 55 / 0.18), rgb(31 41 55 / 0)) left center / 1rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(31 41 55 / 0.18), rgb(31 41 55 / 0)) right center / 1rem 100% no-repeat scroll,
+      var(--biel);
+  }
+}
+
+/* Link ze strzałką: przy złamaniu tekstu strzałka zostaje przy ostatnim słowie, a nie ucieka do prawej krawędzi */
+.link {
+  display: inline;
+}
+.link::after {
+  display: inline-block;
+  margin-left: 0.4em;
+}
+/* Link samodzielny pod sekcją zachowuje odstęp od treści nad nim */
+.s-tresc > .link,
+.s-w > .link {
+  display: inline-block;
+}

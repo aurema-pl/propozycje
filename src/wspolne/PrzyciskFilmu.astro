@@ -1,0 +1,18 @@
+---
+// Przycisk, który otwiera film z realizacji w oknie (z dźwiękiem). Okno buduje wspolne.js.
+import { realizacje } from '../tresc/glowna.ts';
+import { film } from './narzedzia.ts';
+
+interface Props {
+  klucz: string;
+  /** Czego dotyczy film, np. nazwa firmy (dla czytników ekranu). */
+  o: string;
+  class?: string;
+}
+const { klucz, o, class: klasa } = Astro.props;
+const f = film(klucz);
+---
+<button type="button" class:list={['film-przycisk', klasa]} data-film={f.src} aria-label={`${realizacje.przyciskFilmu}: ${o}`}>
+  <span class="film-ikona" aria-hidden="true"></span>
+  <span class="film-napis">{realizacje.przyciskFilmu}</span>
+</button>

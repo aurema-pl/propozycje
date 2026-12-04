@@ -1,0 +1,22 @@
+---
+// Wzór z księgi znaku: linie wody ze ścieżką światła pośrodku (aurema-wzor-01). Kolor bierze z CSS (currentColor).
+interface Props {
+  class?: string;
+  /** Czy rysować cienką linię horyzontu nad wodą. */
+  horyzont?: boolean;
+}
+const { class: klasa, horyzont = true } = Astro.props;
+---
+<svg class:list={['woda', klasa]} viewBox="0 0 227.735 35.953" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  {horyzont && <line y1=".125" x2="227.735" y2=".125" fill="none" stroke="currentColor" stroke-width=".25" />}
+  <g fill="currentColor">
+    <polygon points="113.868 4.633 92.272 9.1 0 9.1 0 4.633 113.868 4.633" />
+    <polygon points="227.735 4.633 227.735 9.1 135.465 9.1 113.868 4.633 227.735 4.633" />
+    <polygon points="0 13.567 113.868 13.567 86.056 18.034 0 18.034 0 13.567" />
+    <polygon points="227.735 13.567 227.735 18.034 141.68 18.034 113.868 13.567 227.735 13.567" />
+    <polygon points="113.868 22.501 80.024 26.966 0 26.966 0 22.501 113.868 22.501" />
+    <polygon points="227.735 22.501 227.735 26.966 147.712 26.966 113.868 22.501 227.735 22.501" />
+    <polygon points="113.868 31.433 73.667 35.953 0 35.953 0 31.433 113.868 31.433" />
+    <polygon points="227.735 31.433 227.735 35.953 154.068 35.953 113.868 31.433 227.735 31.433" />
+  </g>
+</svg>

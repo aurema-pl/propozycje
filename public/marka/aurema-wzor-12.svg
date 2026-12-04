@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Warstwa_1" data-name="Warstwa 1" xmlns="http://www.w3.org/2000/svg" width="227.735" height="59.409" viewBox="0 0 227.735 59.409">
+  <rect x="0" width="227.735" height="59.409" fill="#551b07"/>
+  <g>
+    <line x1="227.735" y1="17.458" x2="0" y2="17.458" fill="none" stroke="#a33908" stroke-width="2.5"/>
+    <g>
+      <polyline points="227.735 53.306 80.565 53.306 40.31 48.776 .055 53.306 0 53.306" fill="none" stroke="#a33908" stroke-width="2.5"/>
+      <polyline points="227.735 26.42 61.935 26.42 40.31 21.947 18.685 26.42 0 26.42" fill="none" stroke="#a33908" stroke-width="2.5"/>
+      <polyline points="227.735 35.362 68.16 35.362 40.31 30.89 12.461 35.362 0 35.362" fill="none" stroke="#a33908" stroke-width="2.5"/>
+      <polyline points="227.735 44.306 74.199 44.306 40.31 39.833 6.421 44.306 0 44.306" fill="none" stroke="#a33908" stroke-width="2.5"/>
+    </g>
+  </g>
+</svg>

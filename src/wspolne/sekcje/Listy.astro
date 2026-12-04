@@ -1,0 +1,62 @@
+---
+import type { Listy } from '../../tresc/typy.ts';
+import Obraz from '../Obraz.astro';
+import { adres, sierotki as t } from '../narzedzia.ts';
+import Glowka from './Glowka.astro';
+
+interface Props {
+  s: Listy;
+  w: number;
+}
+const { s, w } = Astro.props;
+---
+<section class:list={['s', 's-listy', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <Glowka nadtytul={s.nadtytul} tytul={s.tytul} lead={s.lead} />
+    {
+      s.pasek && (
+        <div class="pasek-udzialu">
+          {s.pasek.map((p) => (
+            <span style={`flex-grow:${p.udzial}`}>{p.tekst}</span>
+          ))}
+        </div>
+      )
+    }
+    <div class:list={['listy', `listy-${s.kolumny.length}`]}>
+      {
+        s.kolumny.map((k) => (
+          <div class:list={['lista', k.znak && `lista-${k.znak}`]}>
+            {k.nadtytul && <p class="nadtytul">{k.nadtytul}</p>}
+            {k.tytul && <h3 class="lista-tytul">{t(k.tytul)}</h3>}
+            <ul class="punkty">
+              {k.punkty.map((p) => (
+                <li>{t(p)}</li>
+              ))}
+            </ul>
+            {k.stopka && <p class="lista-stopka">{t(k.stopka)}</p>}
+          </div>
+        ))
+      }
+    </div>
+    {
+      s.kafle && (
+        <ul class="kafle">
+          {s.kafle.map((k) => (
+            <li class:list={['kafel', k.obraz && 'ma-obraz']}>
+              {k.obraz && <Obraz klucz={k.obraz} alt="" sizes="12rem" />}
+              <span>{k.podpis}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {s.stopka && <p class="s-stopka">{t(s.stopka)}</p>}
+    {
+      s.link && (
+        <a class="link" href={adres(w, s.link.href)}>
+          {s.link.tekst}
+        </a>
+      )
+    }
+  </div>
+</section>

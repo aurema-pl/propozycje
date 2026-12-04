@@ -1,0 +1,311 @@
+---
+// Propozycja 2 „Sytuacje”: strona główna.
+// Pomysł: strona zaczyna od sytuacji klienta, nie od firmy. Na pierwszym ekranie odwiedzający wybiera,
+// co dziś boli w jego magazynie (cztery sytuacje), i od razu widzi prawdziwe zdjęcie oraz opis.
+// Cała strona to mozaika dużych, zaokrąglonych kafli w czterech tonach marki: biel, granat, rudy, zieleń.
+// Klasy strony głównej mają przedrostek g2-, wygląd jest w public/w2/styl.css.
+import * as g from '../../tresc/glowna.ts';
+import { REALIZACJE } from '../../tresc/realizacje.ts';
+import Kalkulator from '../../wspolne/Kalkulator.astro';
+import Logotypy from '../../wspolne/Logotypy.astro';
+import Obraz from '../../wspolne/Obraz.astro';
+import Petla from '../../wspolne/Petla.astro';
+import PrzedPo from '../../wspolne/PrzedPo.astro';
+import PrzyciskFilmu from '../../wspolne/PrzyciskFilmu.astro';
+import Woda from '../../wspolne/Woda.astro';
+import { adres, obraz, sierotki as t } from '../../wspolne/narzedzia.ts';
+import Faq from '../../wspolne/sekcje/Faq.astro';
+import Uklad from './Uklad.astro';
+
+const W = 2;
+const a = (href: string) => adres(W, href);
+const realizacja = (id: string) => REALIZACJE.find((r) => r.id === id)!;
+const nr = (i: number) => String(i + 1).padStart(2, '0');
+
+// Zdjęcie do każdej sytuacji z pierwszego ekranu (w tej samej kolejności co problemy.elementy).
+const ZDJECIA_SYTUACJI = ['operator-wozek', 'classic-ekran', 'effimat-linia', 'wieza-od-srodka'];
+// Małe okrągłe zdjęcie przy haśle (słońce na pierwszym ekranie, widać je też na telefonie).
+const ZDJECIE_SLONCA = 'effimat4-okno';
+
+// Hasło „Najpierw proces. Potem technologia.” dzielimy na dwie linie (dwa zdania).
+const osLinie = g.metoda.tytul.split(/(?<=\.)\s+/);
+---
+<Uklad tytul={g.meta.tytul} opis={g.meta.opis} pytania={g.faq.pytania} wczytaj={`${obraz(ZDJECIA_SYTUACJI[0]).plik}-900.webp`}>
+  <div class="g2">
+    <!-- 1. Pierwszy ekran: po lewej obietnica, po prawej wybór sytuacji klienta -->
+    <section class="g2-w g2-start">
+      <div class="g2-start-uklad">
+        <div class="g2-kafel g2-hero">
+          <div class="g2-hero-gora">
+            <p class="g2-haslo">{g.hero.haslo}</p>
+            <figure class="g2-hero-slonce">
+              <Obraz klucz={ZDJECIE_SLONCA} alt="" pilny sizes="8rem" />
+            </figure>
+          </div>
+          <h1>{t(g.hero.tytul)}</h1>
+          <p class="g2-hero-lead">{t(g.hero.lead)}</p>
+          <div class="przyciski">
+            <a class="przycisk glowny" href={a(g.hero.przyciski[0].href)}>{g.hero.przyciski[0].tekst}</a>
+            <a class="przycisk obrys" href={a(g.hero.przyciski[1].href)}>{g.hero.przyciski[1].tekst}</a>
+          </div>
+        </div>
+
+        <div class="g2-kafel g2-sytuacje" data-zakladki>
+          <div class="g2-sytuacje-zdjecia" aria-hidden="true">
+            {
+              ZDJECIA_SYTUACJI.map((k, i) => (
+                <Obraz klucz={k} alt="" class={`g2-sz g2-sz-${i}`} pilny={i === 0} sizes="(min-width: 62rem) 46vw, 100vw" />
+              ))
+            }
+          </div>
+          <h2 class="g2-sytuacje-tytul" id="g2-sytuacje-tytul">{t(g.problemy.tytul)}</h2>
+          <div class="g2-sytuacje-zakladki" role="tablist" aria-labelledby="g2-sytuacje-tytul">
+            {
+              g.problemy.elementy.map((p, i) => (
+                <button type="button" role="tab" id={`g2-syt-zakladka-${i}`} aria-controls={`g2-syt-${i}`} aria-selected={i === 0 ? 'true' : 'false'}>
+                  <span class="g2-znacznik" aria-hidden="true" />
+                  {p.tytul}
+                </button>
+              ))
+            }
+          </div>
+          <div class="g2-sytuacje-panele">
+            {
+              g.problemy.elementy.map((p, i) => (
+                <div role="tabpanel" id={`g2-syt-${i}`} aria-labelledby={`g2-syt-zakladka-${i}`} tabindex="0">
+                  <h3>{p.tytul}</h3>
+                  <p>{t(p.tekst)}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <div class="g2-logotypy-pasek">
+        <Logotypy class="g2-logotypy" />
+      </div>
+    </section>
+
+    <!-- 2. „Przed” i „Po”: szeroki kafel z rzutem hali -->
+    <div class="g2-w g2-blok-maly">
+      <div class="g2-kafel g2-przedpo" data-pokaz>
+        <PrzedPo etykiety={g.przedPo.etykiety} opisPrzed={g.przedPo.opisPrzed} opisPo={g.przedPo.opisPo} />
+      </div>
+    </div>
+
+    <!-- 3. Oś strony: najpierw proces, potem technologia (wschodzące słońce nad wodą) -->
+    <section class="g2-w g2-blok g2-metoda" id={g.metoda.id}>
+      <div class="g2-kafel g2-granat g2-os" data-pokaz>
+        <div class="g2-os-tresc">
+          <h2>{osLinie.map((l) => <span>{l}</span>)}</h2>
+          <p class="g2-os-lead">{t(g.metoda.lead)}</p>
+        </div>
+        <div class="g2-os-scena" aria-hidden="true">
+          <div class="g2-os-niebo"><span class="g2-os-slonce"></span></div>
+          <Woda class="g2-os-woda" />
+        </div>
+      </div>
+      <ol class="g2-os-kroki">
+        {
+          g.metoda.kroki.map((k, i) => (
+            <li class="g2-kafel g2-ruch g2-os-krok" data-pokaz style={`--i:${i + 1}`}>
+              <span class="g2-liczba-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- 4. Co zyskujesz dzięki tej kolejności: trzy kafle i film -->
+    <section class="g2-w g2-blok g2-zyski" id={g.zyski.id}>
+      <header class="g2-glowka" data-pokaz>
+        <h2>{t(g.zyski.tytul)}</h2>
+      </header>
+      <div class="g2-zyski-siatka">
+        <figure class="g2-kafel g2-zyski-film" data-pokaz>
+          <Petla klucz={g.zyski.film} />
+        </figure>
+        {
+          g.zyski.elementy.map((e, i) => (
+            <article class:list={['g2-kafel', 'g2-ruch', 'g2-zysk', `g2-zysk-${i}`, i === 1 && 'g2-zielony']} data-pokaz style={`--i:${i + 1}`}>
+              <div class="g2-zysk-gora">
+                <span class="g2-liczba-nr" aria-hidden="true">{e.nr}</span>
+                <p class="g2-zysk-zakladka">{e.zakladka}</p>
+              </div>
+              <h3>{t(e.tytul)}</h3>
+              <p class="g2-zysk-tekst">{t(e.tekst)}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 5. Technologia: mozaika czterech obszarów -->
+    <section class="g2-w g2-blok g2-tech" id={g.technologie.id}>
+      <div class="g2-tech-siatka">
+        <header class="g2-kafel g2-zielony g2-tech-glowka" data-pokaz>
+          <h2>{t(g.technologie.tytul)}</h2>
+          <p class="g2-lead">{t(g.technologie.lead)}</p>
+          <p class="g2-tech-stopka">
+            <span>{g.technologie.stopka}</span>
+            <a class="link" href={a(g.technologie.link.href)}>{g.technologie.link.tekst}</a>
+          </p>
+        </header>
+        {
+          g.technologie.obszary.map((o, i) => (
+            <a class:list={['g2-kafel', 'g2-ruch', 'g2-obszar', `g2-obszar-${i}`]} href={a(o.href)} data-pokaz style={`--i:${i + 1}`}>
+              <figure class:list={['g2-obszar-zdjecie', i === 3 && 'g2-duoton']}>
+                <Obraz klucz={o.obraz} alt="" sizes={i === 0 ? '(min-width: 62rem) 55vw, 100vw' : '(min-width: 62rem) 33vw, 100vw'} />
+              </figure>
+              <div class="g2-obszar-tresc">
+                <h3>{o.nazwa}</h3>
+                <p>{t(o.tekst)}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 6. Kalkulator: duży kafel-narzędzie -->
+    <section class="g2-w g2-blok g2-kalk" id={g.kalkulator.id}>
+      <div class="g2-kafel g2-kalk-kafel" data-pokaz>
+        <header class="g2-glowka">
+          <p class="nadtytul">{g.kalkulator.nadtytul}</p>
+          <h2>{t(g.kalkulator.tytul)}</h2>
+        </header>
+        <Kalkulator w={W}>
+          <div slot="ozdoba" class="g2-kalk-scena" aria-hidden="true">
+            <div class="g2-kalk-niebo"><span class="g2-kalk-slonce"></span></div>
+            <Woda class="g2-kalk-woda" />
+          </div>
+        </Kalkulator>
+      </div>
+    </section>
+
+    <!-- 7. Efekt: rudy kafel, zdjęcie i trzy korzyści -->
+    <section class="g2-w g2-blok g2-efekt">
+      <div class="g2-efekt-siatka">
+        <div class="g2-kafel g2-rudy g2-efekt-tresc" data-pokaz>
+          <h2>{t(g.efekt.tytul)}</h2>
+          <p class="g2-efekt-lead">{t(g.efekt.lead)}</p>
+        </div>
+        <figure class="g2-kafel g2-efekt-zdjecie" data-pokaz style="--i:1">
+          <Obraz klucz={g.efekt.obraz} sizes="(min-width: 62rem) 40vw, 100vw" />
+        </figure>
+        <ul class="g2-efekt-lista">
+          {
+            g.efekt.elementy.map((e, i) => (
+              <li class="g2-kafel g2-ruch" data-pokaz style={`--i:${i}`}>
+                <span class="g2-kropka" aria-hidden="true" />
+                <h3>{t(e.tytul)}</h3>
+                <p>{t(e.tekst)}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8. Realizacje -->
+    <section class="g2-w g2-blok g2-real" id={g.realizacje.id}>
+      <header class="g2-real-glowka" data-pokaz>
+        <div class="g2-glowka">
+          <p class="nadtytul">{g.realizacje.nadtytul}</p>
+          <h2>{t(g.realizacje.tytul)}</h2>
+          <p class="g2-lead">{t(g.realizacje.lead)}</p>
+        </div>
+        <a class="przycisk obrys" href={a(g.realizacje.link.href)}>{g.realizacje.link.tekst}</a>
+      </header>
+      <ul class="g2-real-lista">
+        {
+          g.realizacje.elementy.map((e, i) => {
+            const r = realizacja(e.id);
+            return (
+              <li class="g2-kafel g2-granat g2-ruch g2-realizacja" data-pokaz style={`--i:${i}`}>
+                <figure class="g2-realizacja-kadr">
+                  {r.obraz && <Obraz klucz={r.obraz} sizes="(min-width: 62rem) 30vw, 100vw" />}
+                  {r.film && <PrzyciskFilmu klucz={r.film} o={r.nazwa} />}
+                </figure>
+                <div class="g2-realizacja-tresc">
+                  <p class="g2-realizacja-meta">{e.meta}</p>
+                  <p class="g2-realizacja-liczba">{t(e.wartosc)}</p>
+                  <p class="g2-realizacja-opis">{t(e.opis)}</p>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <!-- 9. Dla kogo to ma sens i trzy liczby przed rozmową -->
+    <section class="g2-w g2-blok g2-pasuje">
+      <div class="g2-pasuje-siatka">
+        <div class="g2-kafel g2-zielony lista lista-tak" data-pokaz>
+          <h2 class="lista-tytul">{g.pasuje.tak.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.tak.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+        <div class="g2-kafel lista lista-nie" data-pokaz style="--i:1">
+          <h2 class="lista-tytul">{g.pasuje.nie.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.nie.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+        <div class="g2-kafel g2-granat g2-trzy" data-pokaz style="--i:2">
+          <p class="g2-trzy-wstep">{t(g.trzyLiczby.wstep)}</p>
+          <ol class="g2-trzy-lista">
+            {g.trzyLiczby.punkty.map((p) => <li>{t(p)}</li>)}
+          </ol>
+          <div class="g2-trzy-dol">
+            <p class="g2-trzy-stopka">{t(g.trzyLiczby.stopka)}</p>
+            <a class="przycisk glowny" href={a(g.trzyLiczby.przycisk.href)}>{g.trzyLiczby.przycisk.tekst}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pięć kroków: pozioma ścieżka (na telefonie przewijana palcem) -->
+    <section class="g2-w g2-blok g2-kroki" id={g.kroki.id}>
+      <header class="g2-glowka" data-pokaz>
+        <h2 id="g2-kroki-tytul">{t(g.kroki.tytul)}</h2>
+      </header>
+      <ol class="g2-sciezka" tabindex="0" aria-labelledby="g2-kroki-tytul">
+        {
+          g.kroki.kroki.map((k, i) => (
+            <li class="g2-kafel g2-ruch g2-krok" data-pokaz style={`--i:${i}`}>
+              <span class="g2-krok-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="g2-stopka">{t(g.kroki.stopka)}</p>
+    </section>
+
+    <!-- 11. Pytania z ramką boczną (wspólny komponent, przestylowany w styl.css) -->
+    <div class="g2-faq">
+      <Faq s={{ typ: 'faq', ...g.faq }} w={W} />
+    </div>
+
+    <!-- 12. Zamknięcie: duże słońce nad wodą -->
+    <section class="g2-w g2-blok g2-final" id={g.finalCta.id}>
+      <div class="g2-kafel g2-final-kafel" data-pokaz>
+        <div class="g2-final-tresc">
+          <h2>{t(g.finalCta.tytul)}</h2>
+          <p>{t(g.finalCta.tekst)}</p>
+          <a class="przycisk glowny duzy" href={a(g.finalCta.przycisk.href)}>{g.finalCta.przycisk.tekst}</a>
+        </div>
+        <div class="g2-final-scena" aria-hidden="true">
+          <div class="g2-final-niebo"><span class="g2-final-slonce"></span></div>
+          <Woda class="g2-final-woda" />
+        </div>
+      </div>
+    </section>
+  </div>
+</Uklad>

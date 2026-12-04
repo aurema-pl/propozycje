@@ -1,0 +1,39 @@
+---
+// Propozycja 4 „Nocna zmiana”: układ strony (głowa, nagłówek, stopka).
+// Na stronie głównej nagłówek leży przezroczysty na filmie i ciemnieje dopiero po przewinięciu.
+import Glowa from '../../wspolne/Glowa.astro';
+import Naglowek from '../../wspolne/Naglowek.astro';
+import PasekPropozycji from '../../wspolne/PasekPropozycji.astro';
+import Stopka from '../../wspolne/Stopka.astro';
+import { plik } from '../../wspolne/narzedzia.ts';
+import type { Link } from '../../tresc/typy.ts';
+
+interface Props {
+  tytul: string;
+  opis: string;
+  slug?: string;
+  okruszki?: Link[];
+  pytania?: { pytanie: string; odpowiedz: string }[];
+  wczytaj?: string;
+  /** Nagłówek przezroczysty nad filmem (tylko strona główna). */
+  naFilmie?: boolean;
+}
+const { tytul, opis, slug = '', okruszki, pytania, wczytaj, naFilmie = false } = Astro.props;
+const W = 4;
+---
+<!doctype html>
+<html lang="pl" class="w4">
+  <head>
+    <Glowa w={W} tytul={tytul} opis={opis} slug={slug} okruszki={okruszki} pytania={pytania} wczytaj={wczytaj} />
+  </head>
+  <body class:list={[naFilmie ? 'g4-strona-glowna' : 'g4-podstrona']}>
+    <Naglowek w={W} slug={slug} logo="logo-na-granacie.svg" class={naFilmie ? 'g4-naglowek g4-naglowek-film' : 'g4-naglowek'} />
+    <main id="tresc">
+      <slot />
+    </main>
+    <Stopka w={W} logo="logo-na-granacie.svg" class="g4-stopka" />
+    <PasekPropozycji w={W} slug={slug} />
+    <script src={plik('wspolne/wspolne.js')} defer></script>
+    <script src={plik('w4/skrypt.js')} defer></script>
+  </body>
+</html>

@@ -1,0 +1,2389 @@
+/* Propozycja 4 „Nocna zmiana”.
+   Magazyn, który pracuje sam, kiedy ludzie śpią. Ciemna, filmowa strona: film z pracy urządzeń na pełnym ekranie,
+   bardzo duża typografia, rude słońce jako jedyne źródło światła. Jedna jasna sekcja (kalkulator) dla oddechu.
+   Strona główna ma klasy „g4-…”. Niżej są też przestylowane wszystkie sekcje podstron (klasy z bazy).
+   Kolejność pliku: 1. zmienne i czcionka mono, 2. drobne elementy, 3. nagłówek i stopka, 4. strona główna,
+   5. podstrony, 6. ruch. */
+
+/* =========================================================
+   1. Zmienne i krój DM Mono (do etykiet, numerów i danych)
+   ========================================================= */
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonty/DMMono-400-latin-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonty/DMMono-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonty/DMMono-500-latin-ext.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonty/DMMono-500-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html.w4 {
+  /* Role kolorów: cała propozycja jest ciemna */
+  --tlo: var(--granat-950);
+  --tlo-karty: rgb(255 255 255 / 0.035);
+  --tekst: var(--biel-ciepla);
+  --tekst-2: var(--granat-200);
+  --linia: rgb(255 255 255 / 0.14);
+  --linia-mocna: rgb(255 255 255 / 0.22);
+  --akcent: var(--rudy-500);
+  --akcent-mocny: var(--rudy-200);
+  --akcent-tlo: rgb(255 255 255 / 0.06);
+  --na-akcencie: var(--biel-ciepla);
+  --liczba: var(--rudy-200);
+
+  /* Krój do etykiet i numerów */
+  --mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Nagłówki większe i ciaśniejsze niż w bazie */
+  --h1: clamp(2.75rem, 1.3rem + 5vw, 5.25rem);
+  --h2: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+
+  /* Kształty: ostre, filmowe kadry */
+  --r: 0.375rem;
+  --r-maly: 0.25rem;
+  --r-przycisk: 0.25rem;
+
+  /* Ruch: wolny i łagodny */
+  --ruch: cubic-bezier(0.22, 1, 0.36, 1);
+  --ruch-wolny: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Poświata słońca: kilka warstw rudego o malejącej przezroczystości */
+  --poswiata:
+    0 0 1.25rem rgb(210 89 34 / 0.6),
+    0 0 4.5rem rgb(210 89 34 / 0.4),
+    0 0 10rem rgb(210 89 34 / 0.24),
+    0 0 20rem rgb(210 89 34 / 0.12);
+  --poswiata-mala:
+    0 0 0.75rem rgb(210 89 34 / 0.7),
+    0 0 2.5rem rgb(210 89 34 / 0.4),
+    0 0 5rem rgb(210 89 34 / 0.2);
+  color-scheme: dark;
+}
+.w4 ::selection {
+  background: var(--rudy-700);
+  color: var(--biel-ciepla);
+}
+.w4 body {
+  background: var(--granat-950);
+}
+.w4 :focus-visible {
+  outline-color: var(--rudy-200);
+}
+/* Sekcje „ciemne” i „zielone” z treści: na ciemnej stronie po prostu o ton jaśniejsze */
+.w4 .ton-ciemny,
+.w4 .ton-zielony {
+  --tlo: var(--granat-800);
+  --linia: rgb(255 255 255 / 0.14);
+  --tlo-karty: rgb(255 255 255 / 0.035);
+}
+
+/* =========================================================
+   2. Drobne elementy: słońce, etykiety, przyciski, linki
+   ========================================================= */
+
+/* Słońce: rude koło z miękką poświatą. Rozmiar i położenie nadaje miejsce, w którym stoi. */
+.g4-slonce {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--rudy-200) 30%, var(--rudy-500)) 0%,
+    var(--rudy-500) 52%,
+    color-mix(in srgb, var(--rudy-500) 82%, var(--rudy-700)) 100%
+  );
+  box-shadow: var(--poswiata);
+}
+/* Druga, szersza warstwa blasku, która bardzo wolno „oddycha” */
+.g4-slonce::after {
+  content: '';
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(210 89 34 / 0.3) 0%, rgb(210 89 34 / 0.1) 38%, rgb(210 89 34 / 0) 68%);
+  pointer-events: none;
+}
+
+.w4 .nadtytul,
+.g4-etykieta {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--akcent-mocny);
+}
+.g4-etykieta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.g4-etykieta::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0.6rem rgb(210 89 34 / 0.8);
+}
+.g4-nr {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--rudy-200);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Przyciski: główny rudy (ciemniejszy rudy, żeby biały napis miał pełny kontrast) z poświatą */
+.w4 .przycisk {
+  letter-spacing: -0.005em;
+}
+.w4 .przycisk.glowny {
+  background: var(--rudy-700);
+  color: var(--biel-ciepla);
+  box-shadow:
+    inset 0 0 0 1px rgb(210 89 34 / 0.65),
+    0 0.6rem 2.25rem -0.6rem rgb(210 89 34 / 0.6);
+  transition:
+    background-color 0.4s,
+    box-shadow 0.6s var(--ruch),
+    translate 0.25s var(--ruch);
+}
+.w4 .przycisk.glowny:hover {
+  background: color-mix(in srgb, var(--rudy-700) 82%, var(--rudy-500));
+  box-shadow:
+    inset 0 0 0 1px rgb(210 89 34 / 0.9),
+    0 0.6rem 3rem -0.4rem rgb(210 89 34 / 0.8);
+}
+.w4 .przycisk.obrys {
+  border-color: rgb(252 249 243 / 0.45);
+  color: var(--biel-ciepla);
+}
+.w4 .przycisk.obrys:hover {
+  border-color: var(--biel-ciepla);
+  background: rgb(252 249 243 / 0.08);
+}
+.w4 .link {
+  color: var(--akcent-mocny);
+}
+.w4 .okruszki ol {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--granat-200);
+}
+.w4 .okruszki li::after {
+  content: '/';
+  color: var(--rudy-200);
+}
+.w4 .s-tytul {
+  font-size: var(--h2);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.w4 .s-lead {
+  color: var(--tekst-2);
+}
+
+/* =========================================================
+   3. Nagłówek, menu i stopka
+   ========================================================= */
+.w4 .naglowek {
+  color: var(--biel-ciepla);
+  background: rgb(16 23 32 / 0.8);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0);
+  transition:
+    background-color 0.6s var(--ruch),
+    box-shadow 0.6s var(--ruch),
+    backdrop-filter 0.6s;
+}
+.w4 .naglowek.przewiniety {
+  box-shadow: 0 1px 0 var(--linia);
+}
+/* Strona główna: nad filmem nagłówek jest przezroczysty, po przewinięciu ciemnieje */
+.w4 .g4-naglowek-film:not(.przewiniety) {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.w4 .menu-lista a:hover,
+.w4 .menu-lista .aktywny > a {
+  color: var(--rudy-200);
+}
+.w4 .podmenu {
+  border: 1px solid var(--linia);
+  background: var(--granat-800);
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.45);
+}
+.w4 .podmenu a {
+  color: var(--biel-ciepla);
+}
+.w4 .podmenu a:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--rudy-200);
+}
+@media (max-width: 61.99rem) {
+  .w4.menu-otwarte .naglowek {
+    background: var(--granat-950);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .w4 .menu {
+    background: var(--granat-950);
+    color: var(--biel-ciepla);
+  }
+  .w4 .menu-lista > li {
+    border-bottom-color: var(--linia);
+  }
+  .w4 .menu-lista a {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .w4 .podmenu {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .w4 .podmenu a {
+    font-size: 1.0625rem;
+    color: var(--granat-200);
+  }
+}
+
+/* Stopka: noc, cienka linia horyzontu i hasło jako ostatni duży napis */
+.w4 .stopka {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--linia);
+  background: var(--granat-950);
+  color: var(--granat-200);
+}
+.w4 .stopka-haslo {
+  max-width: 11ch;
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.w4 .stopka-kolumna h2 {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--rudy-200);
+}
+.w4 .stopka a:not(.przycisk):hover {
+  color: var(--biel-ciepla);
+}
+.w4 .stopka-dol {
+  border-top-color: var(--linia);
+  color: var(--granat-200);
+}
+/* Małe słońce przy haśle stopki */
+.w4 .stopka-marka {
+  position: relative;
+}
+.w4 .stopka-haslo::after {
+  content: '';
+  display: inline-block;
+  width: 0.32em;
+  height: 0.32em;
+  margin-left: 0.2em;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: var(--poswiata-mala);
+  vertical-align: 0.05em;
+}
+
+/* =========================================================
+   4. Strona główna
+   ========================================================= */
+
+/* Wspólne dla sekcji strony głównej */
+.g4-glowka {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: 62rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+.g4-tytul {
+  font-size: clamp(2.25rem, 1.1rem + 4vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.g4-lead {
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.3125rem);
+  color: var(--granat-200);
+}
+@media (min-width: 62rem) {
+  .g4-glowka-obok {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    align-items: end;
+    gap: 3rem;
+    max-width: none;
+  }
+}
+
+/* ---------- 4.1 Pierwszy ekran ---------- */
+.g4-hero {
+  /* --pas: wysokość wody u dołu; --sx: odległość środka słońca od prawej krawędzi;
+     --slonce: średnica słońca; --dol: miejsce na logotypy pod wodą (tylko na telefonie) */
+  --pas: clamp(5.5rem, 14vh, 8.5rem);
+  --sx: clamp(10rem, 22vw, 24rem);
+  --slonce: clamp(13rem, 30vw, 31rem);
+  --dol: 0rem;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--naglowek-wys));
+  padding-top: calc(var(--naglowek-wys) + 2rem);
+  overflow: hidden;
+  background: var(--granat-950);
+  color: var(--biel-ciepla);
+}
+.g4-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: var(--granat-950);
+}
+.g4-hero-media img,
+.g4-hero-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+/* Ciemny gradient od dołu i z lewej: tekst zawsze czytelny, film widać po prawej */
+.g4-hero-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--granat-950) 0%, rgb(16 23 32 / 0.9) calc(var(--pas) + var(--dol)), rgb(16 23 32 / 0.45) 62%, rgb(16 23 32 / 0.6) 100%),
+    linear-gradient(to right, rgb(16 23 32 / 0.88) 0%, rgb(16 23 32 / 0.55) 42%, rgb(16 23 32 / 0) 78%);
+}
+/* Niebo: wszystko nad linią horyzontu; słońce chowa się pod nią */
+.g4-hero-niebo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--dol) + var(--pas));
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.g4-hero-slonce {
+  right: calc(var(--sx) - var(--slonce) / 2);
+  bottom: calc(var(--slonce) / -2);
+  width: var(--slonce);
+}
+/* Woda pod słońcem: ścieżka światła pośrodku linii trafia dokładnie pod słońce */
+.g4-hero-woda {
+  position: absolute;
+  right: 0;
+  bottom: var(--dol);
+  z-index: -1;
+  width: calc(2 * var(--sx));
+  height: var(--pas);
+  color: rgb(255 255 255 / 0.07);
+  background: radial-gradient(ellipse 24% 100% at 50% 0, rgb(210 89 34 / 0.85), rgb(210 89 34 / 0.18) 60%, rgb(210 89 34 / 0) 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+  mask-image: linear-gradient(to right, transparent 0, #000 22%);
+}
+.g4-hero-w {
+  align-self: end;
+  width: 100%;
+  padding-bottom: clamp(1.75rem, 5vh, 3.5rem);
+}
+.g4-hero-tresc {
+  display: grid;
+  gap: clamp(1.1rem, 2.4vh, 1.75rem);
+  justify-items: start;
+  max-width: 64rem;
+}
+.g4-haslo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--mono);
+  font-size: clamp(0.875rem, 0.82rem + 0.25vw, 1rem);
+  color: var(--rudy-200);
+}
+.g4-haslo::before {
+  content: '';
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+  box-shadow: var(--poswiata-mala);
+}
+.g4-hero h1 {
+  max-width: 13ch;
+  font-size: clamp(2.75rem, 1rem + 5.6vw, 6.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  text-shadow: 0 0.1em 1.5em rgb(16 23 32 / 0.4);
+}
+.g4-hero-lead {
+  max-width: 37rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  color: var(--granat-200);
+}
+.g4-hero .przyciski {
+  margin-top: 0.4rem;
+}
+.g4-hero .przycisk.obrys {
+  background: rgb(16 23 32 / 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.g4-hero-dol {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--pas);
+  padding-right: calc(1.35 * var(--sx));
+  border-top: 1px solid var(--linia);
+}
+/* Logotypy w bieli */
+.g4-logotypy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem clamp(1.5rem, 3vw, 3rem);
+}
+.g4-logotypy img {
+  width: auto;
+  height: clamp(1.05rem, 1.4vw, 1.45rem);
+  max-width: 6.5rem;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.62;
+  transition: opacity 0.5s;
+}
+.g4-logotypy img:hover {
+  opacity: 1;
+}
+@media (max-width: 47.99rem) {
+  .g4-hero {
+    --pas: 3.25rem;
+    --sx: 27vw;
+    --slonce: 42vw;
+    /* dwa rzędy logotypów (3rem) i 3.25rem wolnego pod nimi na pastylkę podglądu */
+    --dol: 6.5rem;
+    padding-top: calc(var(--naglowek-wys) + 1rem);
+  }
+  .g4-hero-media::after {
+    background:
+      linear-gradient(to top, var(--granat-950) 0%, rgb(16 23 32 / 0.92) calc(var(--pas) + var(--dol)), rgb(16 23 32 / 0.82) 60%, rgb(16 23 32 / 0.5) 100%);
+  }
+  .g4-hero-w {
+    padding-bottom: calc(var(--slonce) / 2 + 0.5rem);
+  }
+  /* Na węższych telefonach (375, 360) nagłówek zostaje w trzech wierszach, więc logotypy mieszczą się na ekranie */
+  .g4-hero h1 {
+    font-size: min(2.75rem, 11.2vw);
+  }
+  .g4-hero .przyciski {
+    display: grid;
+    width: 100%;
+  }
+  .g4-hero-dol {
+    align-items: flex-start;
+    min-height: 0;
+    height: calc(var(--dol) + var(--pas));
+    padding-top: calc(var(--pas) + 0.25rem);
+    padding-bottom: 3.25rem;
+    padding-right: var(--margines);
+    border-top: 0;
+  }
+  .g4-logotypy {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    width: 100%;
+    gap: 0.9rem 1rem;
+  }
+}
+
+/* ---------- 4.2 Sytuacja klienta ---------- */
+.g4-problemy {
+  border-top: 1px solid var(--linia);
+}
+.g4-wiersze {
+  border-top: 1px solid var(--linia);
+}
+.g4-wiersz {
+  position: relative;
+  display: grid;
+  gap: 0.75rem 2.5rem;
+  padding: clamp(1.5rem, 3.2vw, 2.75rem) clamp(0rem, 1.5vw, 1.5rem);
+  border-bottom: 1px solid var(--linia);
+}
+/* Rozjaśnienie wiersza po najechaniu: rude światło z lewej i cienka ruda linia */
+.g4-wiersz::before,
+.g4-wiersz::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.g4-wiersz::before {
+  inset: 0;
+  background: linear-gradient(to right, rgb(210 89 34 / 0.14), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0));
+  opacity: 0;
+  transition: opacity 0.9s var(--ruch);
+}
+.g4-wiersz::after {
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 100%;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0.75rem rgb(210 89 34 / 0.8);
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale 1.1s var(--ruch-wolny);
+}
+.g4-wiersz:hover::before {
+  opacity: 1;
+}
+.g4-wiersz:hover::after {
+  scale: 1 1;
+}
+.g4-wiersz h3 {
+  font-size: clamp(2.25rem, 1rem + 4.2vw, 5.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--granat-200);
+  transition: color 0.8s var(--ruch);
+}
+.g4-wiersz:hover h3 {
+  color: var(--biel-ciepla);
+}
+.g4-wiersz p {
+  max-width: 34rem;
+  font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
+  color: var(--granat-200);
+}
+@media (min-width: 62rem) {
+  .g4-wiersz {
+    grid-template-columns: 4.5rem minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+  }
+}
+.g4-przedpo {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--linia);
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.02);
+}
+.g4-przedpo .przedpo {
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+/* „Przed” i „Po” na ciemnym tle (strona główna i podstrony) */
+.w4 .pp-hala {
+  fill: rgb(255 255 255 / 0.03);
+  stroke: var(--linia-mocna);
+  stroke-width: 1;
+}
+.w4 .pp-regal {
+  fill: var(--granat-500);
+}
+.w4 .pp-automat {
+  fill: var(--granat-200);
+}
+.w4 .pp-wolne {
+  fill: rgb(255 197 173 / 0.05);
+  stroke: var(--rudy-200);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+}
+.w4 .pp-droga {
+  stroke: var(--rudy-500);
+  filter: drop-shadow(0 0 3px rgb(210 89 34 / 0.8));
+}
+.w4 .pp-czlowiek {
+  fill: var(--rudy-500);
+  filter: drop-shadow(0 0 5px rgb(210 89 34 / 0.9));
+}
+.w4 .przedpo-plan figcaption {
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--granat-200);
+}
+.w4 .przedpo-po figcaption {
+  color: var(--rudy-200);
+}
+
+/* ---------- 4.3 Oś strony: tytuł-plakat i słońce ---------- */
+.g4-os {
+  --woda-wys: clamp(3rem, 7vw, 6rem);
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(5rem, 10vw, 9rem);
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 30%, rgb(210 89 34 / 0.1), rgb(210 89 34 / 0) 70%),
+    var(--granat-950);
+}
+.g4-os-scena {
+  position: relative;
+  display: grid;
+}
+.g4-os-niebo {
+  position: absolute;
+  top: -100vh;
+  left: 0;
+  right: 0;
+  bottom: var(--woda-wys);
+  overflow: hidden;
+  pointer-events: none;
+}
+.g4-os-slonce {
+  left: 50%;
+  bottom: 0;
+  width: clamp(15rem, 40vw, 38rem);
+  translate: -50% calc(50% + var(--p, 0) * 16%);
+}
+.g4-os-tytul-w {
+  position: relative;
+  padding: 0 var(--margines) clamp(1.5rem, 3vw, 2.5rem);
+}
+.g4-os-tytul {
+  display: grid;
+  justify-items: center;
+  font-size: clamp(2.6rem, 0.6rem + 8.6vw, 8.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  text-align: center;
+  text-shadow: 0 0.05em 0.6em rgb(16 23 32 / 0.35);
+  translate: 0 calc(var(--p, 0) * -2.5rem);
+}
+.g4-os-linia {
+  display: block;
+}
+.g4-os-woda {
+  position: relative;
+  width: 100%;
+  height: var(--woda-wys);
+  color: rgb(255 255 255 / 0.06);
+  background: radial-gradient(ellipse 14% 100% at 50% 0, rgb(210 89 34 / 0.85), rgb(210 89 34 / 0.18) 60%, rgb(210 89 34 / 0) 100%);
+}
+.g4-os-lead {
+  max-width: 44rem;
+  margin: clamp(2.5rem, 5vw, 4rem) auto clamp(3rem, 6vw, 5rem);
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.45;
+  text-align: center;
+  color: var(--granat-200);
+}
+.g4-os-kroki {
+  display: grid;
+  border-top: 1px solid var(--linia);
+}
+.g4-os-kroki li {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+}
+.g4-os-kroki li + li {
+  border-top: 1px solid var(--linia);
+}
+.g4-os-kroki h3 {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.g4-os-kroki p {
+  max-width: 30rem;
+  color: var(--granat-200);
+}
+@media (min-width: 62rem) {
+  .g4-os-kroki {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .g4-os-kroki li {
+    padding: 2.5rem 2.5rem 0.5rem;
+  }
+  .g4-os-kroki li:first-child {
+    padding-left: 0;
+  }
+  .g4-os-kroki li + li {
+    border-top: 0;
+    border-left: 1px solid var(--linia);
+  }
+}
+
+/* ---------- 4.4 Co zyskujesz: film i zakładki ---------- */
+.g4-zyski {
+  background: var(--granat-800);
+}
+.g4-zyski-uklad {
+  display: grid;
+  gap: 1.25rem;
+}
+.g4-zyski-kadr {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--granat-950);
+}
+.g4-zyski-film {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.g4-zyski-panele {
+  padding: 1.5rem clamp(1.25rem, 3vw, 2rem) 1.75rem;
+}
+.g4-zyski-panel {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+.g4-zyski-panel + .g4-zyski-panel {
+  margin-top: 1.75rem;
+}
+.js .g4-zyski-panel + .g4-zyski-panel {
+  margin-top: 0;
+}
+.g4-zyski-panel:focus-visible {
+  outline-offset: 6px;
+}
+.g4-zyski-panel h3 {
+  font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.g4-zyski-panel p {
+  max-width: 34rem;
+  font-size: clamp(1rem, 0.96rem + 0.3vw, 1.1875rem);
+  color: var(--granat-200);
+}
+.g4-zyski-zakladki {
+  display: grid;
+  gap: 0;
+}
+.g4-zyski-zakladki button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+  align-items: baseline;
+  min-height: 3.5rem;
+  padding: 1.1rem 0 0.9rem;
+  border: 0;
+  border-top: 1px solid var(--linia-mocna);
+  background: none;
+  color: var(--granat-200);
+  text-align: left;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  transition:
+    color 0.5s,
+    border-color 0.5s,
+    box-shadow 0.8s var(--ruch);
+}
+.g4-zyski-zakladki button:hover {
+  color: var(--biel-ciepla);
+}
+.g4-zyski-zakladki button[aria-selected='true'] {
+  border-top-color: var(--rudy-500);
+  box-shadow: inset 0 1px 0 var(--rudy-500);
+  color: var(--biel-ciepla);
+}
+@media (min-width: 48rem) {
+  .g4-zyski-film {
+    aspect-ratio: 16 / 9;
+  }
+  /* Z działającym skryptem tekst zakładki leży na dolnej części kadru */
+  .js .g4-zyski-panele {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 9rem clamp(1.75rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3rem);
+    background: linear-gradient(to top, rgb(16 23 32 / 0.95) 0%, rgb(16 23 32 / 0.78) 55%, rgb(16 23 32 / 0) 100%);
+  }
+  .g4-zyski-zakladki {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+@media (min-width: 75rem) {
+  .g4-zyski-film {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* ---------- 4.5 Technologia: cztery wysokie kadry ---------- */
+.g4-technologie {
+  border-top: 1px solid var(--linia);
+}
+.g4-kadry {
+  display: flex;
+  gap: 0.75rem;
+  margin-inline: calc(-1 * var(--margines));
+  padding: 0 var(--margines) 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--margines);
+  scrollbar-width: thin;
+  scrollbar-color: var(--granat-500) transparent;
+}
+.g4-kadry > li {
+  flex: 0 0 min(80vw, 22rem);
+  scroll-snap-align: start;
+}
+.g4-kadr {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(27rem, 64vh, 38rem);
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--granat-800);
+  color: var(--biel-ciepla);
+  text-decoration: none;
+}
+.g4-kadr img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.6) saturate(0.85);
+  transition:
+    filter 1.1s var(--ruch),
+    scale 1.4s var(--ruch-wolny);
+}
+.g4-kadr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(16 23 32 / 0.97) 0%, rgb(16 23 32 / 0.82) 34%, rgb(16 23 32 / 0) 68%);
+}
+.g4-kadr-tresc {
+  min-width: 0;
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+}
+.g4-kadr h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: clamp(1.5rem, 0.85rem + 1vw, 1.875rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.g4-kadr h3::after {
+  content: '→';
+  font-size: 0.7em;
+  color: var(--rudy-200);
+  transition: translate 0.6s var(--ruch);
+}
+.g4-kadr p {
+  font-size: 1rem;
+  color: var(--granat-200);
+}
+.g4-kadr:hover img,
+.g4-kadr:focus-visible img {
+  filter: brightness(0.95) saturate(1);
+  scale: 1.04;
+}
+.g4-kadr:hover h3::after {
+  translate: 0.3rem 0;
+}
+.g4-kadr:focus-visible {
+  outline-offset: 4px;
+}
+@media (min-width: 62rem) {
+  .g4-kadry {
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .g4-kadry > li {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex-grow 1.1s var(--ruch-wolny);
+  }
+  /* Kadr, nad którym jest kursor, lekko się poszerza */
+  .g4-kadry > li:hover,
+  .g4-kadry > li:focus-within {
+    flex-grow: 1.4;
+  }
+}
+.g4-technologie-stopka {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  color: var(--granat-200);
+}
+
+/* ---------- 4.6 Efekt: zdjęcie na pełną szerokość ---------- */
+.g4-efekt {
+  padding-bottom: var(--odstep);
+  background: var(--granat-950);
+}
+.g4-efekt-kadr {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: clamp(32rem, 90vh, 56rem);
+  overflow: hidden;
+}
+.g4-efekt-kadr img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 35%;
+}
+.g4-efekt-kadr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--granat-950) 0%, rgb(16 23 32 / 0.84) 32%, rgb(16 23 32 / 0.2) 72%, rgb(16 23 32 / 0.45) 100%),
+    linear-gradient(to right, rgb(16 23 32 / 0.65) 0%, rgb(16 23 32 / 0) 60%);
+}
+.g4-efekt-tekst {
+  display: grid;
+  gap: 1.5rem;
+  align-self: end;
+  width: 100%;
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.g4-efekt-tekst .g4-tytul {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 1rem + 5vw, 6rem);
+  line-height: 0.95;
+}
+.g4-efekt-tekst .g4-lead {
+  max-width: 42rem;
+}
+.g4-efekt-lista {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--linia);
+}
+.g4-efekt-lista li {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1.75rem 0;
+}
+.g4-efekt-lista li + li {
+  border-top: 1px solid var(--linia);
+}
+.g4-efekt-lista h3 {
+  font-size: clamp(1.3125rem, 1.15rem + 0.6vw, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.g4-efekt-lista p {
+  color: var(--granat-200);
+}
+@media (min-width: 62rem) {
+  .g4-efekt-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .g4-efekt-lista li {
+    padding: 2rem 2.5rem 0.5rem;
+  }
+  .g4-efekt-lista li:first-child {
+    padding-left: 0;
+  }
+  .g4-efekt-lista li + li {
+    border-top: 0;
+    border-left: 1px solid var(--linia);
+  }
+}
+
+/* ---------- 4.7 Kalkulator: jedyna jasna sekcja ---------- */
+.w4 .g4-kalk {
+  --tlo: var(--biel-ciepla);
+  --tlo-karty: var(--biel);
+  --tekst: var(--granat-800);
+  --tekst-2: var(--granat-500);
+  --linia: var(--granat-200);
+  --akcent-mocny: var(--rudy-700);
+  --liczba: var(--rudy-700);
+  color-scheme: light;
+}
+.w4 .g4-kalk :focus-visible {
+  outline-color: var(--rudy-700);
+}
+.w4 .g4-kalk .g4-etykieta {
+  color: var(--rudy-700);
+}
+.w4 .g4-kalk .kalk-form {
+  border-color: var(--granat-200);
+  border-radius: var(--r);
+  background: var(--biel);
+}
+.w4 .g4-kalk .kalk-tytul {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  letter-spacing: -0.02em;
+}
+.w4 .g4-kalk .pole label {
+  font-size: 0.9375rem;
+}
+.w4 .g4-kalk .pole input,
+.w4 .g4-kalk .pole select {
+  border: 1px solid var(--granat-200);
+  border-radius: var(--r-maly);
+  background: var(--biel-ciepla);
+  color: var(--granat-800);
+  font-family: var(--mono);
+  font-size: 1rem;
+}
+.w4 .g4-kalk .pole input::placeholder {
+  color: var(--granat-500);
+  opacity: 1;
+}
+.w4 .g4-kalk .pole input:hover,
+.w4 .g4-kalk .pole select:hover {
+  border-color: var(--granat-500);
+}
+.w4 .g4-kalk .pole-opis {
+  color: var(--granat-500);
+}
+.w4 .g4-kalk .pole-opis,
+.w4 .g4-kalk .kalk-dopisek {
+  color: var(--granat-500);
+  font-size: 0.8125rem;
+}
+.w4 .g4-kalk [aria-invalid='true'] {
+  border-color: var(--rudy-700);
+}
+/* Panel wyniku: ciemny „pulpit nocny” ze słońcem nad wodą */
+.w4 .g4-kalk .kalk-wynik,
+.w4 .g4-kalk .kalk-wynik[data-poziom] {
+  min-height: 27rem;
+  padding-bottom: 11rem;
+  align-content: start;
+  border-radius: var(--r);
+  background: var(--granat-950);
+  color: var(--biel-ciepla);
+  box-shadow: none;
+}
+.w4 .g4-kalk .kalk-wynik-tekst,
+.w4 .g4-kalk .kalk-wynik[data-poziom] .kalk-wynik-tekst {
+  color: var(--granat-200);
+}
+.w4 .g4-kalk .kalk-wynik[data-poziom] .kalk-wynik-tekst {
+  color: var(--biel-ciepla);
+}
+.w4 .g4-kalk .kalk-wynik-meta,
+.w4 .g4-kalk .kalk-wynik[data-poziom] .kalk-wynik-meta {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--rudy-200);
+}
+.w4 .g4-kalk .kalk-wynik-tytul {
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.w4 .g4-kalk .kalk-wynik :focus-visible {
+  outline-color: var(--rudy-200);
+}
+.w4 .g4-kalk .kalk-wynik > :not(.g4-kalk-scena) {
+  position: relative;
+  z-index: 1;
+}
+.g4-kalk-scena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Słońce: przed obliczeniem przygaszone pod horyzontem, potem świeci tym mocniej, im większy potencjał */
+.g4-kalk-slonce {
+  left: 50%;
+  bottom: 3.75rem;
+  width: 8.5rem;
+  translate: -50% 62%;
+  opacity: 0.35;
+  filter: saturate(0.55);
+  box-shadow: 0 0 1rem rgb(210 89 34 / 0.25);
+  transition:
+    translate 1.6s var(--ruch-wolny),
+    opacity 1.2s var(--ruch),
+    filter 1.2s var(--ruch),
+    box-shadow 1.4s var(--ruch);
+}
+.kalk-wynik:not([data-poziom]) .g4-kalk-slonce::after {
+  display: none;
+}
+.g4-kalk-woda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  bottom: 0;
+  height: 3.75rem;
+  color: var(--granat-800);
+  background:
+    radial-gradient(ellipse 22% 100% at 50% 0, rgb(210 89 34 / var(--odbicie, 0.12)), rgb(210 89 34 / 0) 100%),
+    var(--granat-950);
+  transition: background 1.2s;
+}
+.kalk-wynik[data-poziom='niski'] {
+  --odbicie: 0.22;
+}
+.kalk-wynik[data-poziom='niski'] .g4-kalk-slonce {
+  translate: -50% 48%;
+  opacity: 0.65;
+  filter: saturate(0.8);
+  box-shadow: 0 0 1.25rem rgb(210 89 34 / 0.4), 0 0 3.5rem rgb(210 89 34 / 0.18);
+}
+.kalk-wynik[data-poziom='umiarkowany'] {
+  --odbicie: 0.4;
+}
+.kalk-wynik[data-poziom='umiarkowany'] .g4-kalk-slonce {
+  translate: -50% 28%;
+  opacity: 0.9;
+  filter: none;
+  box-shadow: var(--poswiata-mala);
+}
+.kalk-wynik[data-poziom='wysoki'],
+.kalk-wynik[data-poziom='duzy'] {
+  --odbicie: 0.65;
+}
+.kalk-wynik[data-poziom='wysoki'] .g4-kalk-slonce,
+.kalk-wynik[data-poziom='duzy'] .g4-kalk-slonce {
+  translate: -50% 8%;
+  opacity: 1;
+  filter: none;
+  box-shadow: var(--poswiata);
+}
+
+/* ---------- 4.8 Realizacje: kadry z filmów ---------- */
+.g4-realizacje {
+  border-top: 1px solid var(--linia);
+}
+.g4-realizacje-lista {
+  display: grid;
+  gap: clamp(3rem, 7vw, 6rem);
+}
+.g4-realizacja {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+.g4-realizacja-kadr {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--granat-800);
+}
+.g4-realizacja-kadr img {
+  width: 100%;
+  aspect-ratio: 2.39 / 1;
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: brightness(0.78);
+  transition:
+    filter 1.1s var(--ruch),
+    scale 1.6s var(--ruch-wolny);
+}
+.g4-realizacja-kadr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgb(16 23 32 / 0) 45%, rgb(16 23 32 / 0.55) 100%);
+  pointer-events: none;
+}
+.g4-realizacja:hover .g4-realizacja-kadr img {
+  filter: brightness(0.95);
+  scale: 1.03;
+}
+/* Duży przycisk odtwarzania na środku kadru */
+.w4 .g4-realizacja-kadr .film-przycisk {
+  inset: 0;
+  z-index: 1;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: max-content;
+  height: max-content;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--biel-ciepla);
+}
+.w4 .g4-realizacja-kadr .film-ikona {
+  width: clamp(4rem, 6vw, 5.5rem);
+  height: clamp(4rem, 6vw, 5.5rem);
+  box-shadow: var(--poswiata-mala);
+  transition:
+    scale 0.6s var(--ruch),
+    box-shadow 0.6s;
+}
+.w4 .g4-realizacja-kadr .film-ikona::after {
+  border-left-width: 1.15rem;
+  border-block-width: 0.72rem;
+  translate: 0.2rem 0;
+}
+.w4 .g4-realizacja-kadr .film-napis {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--r-maly);
+  background: rgb(16 23 32 / 0.72);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.w4 .g4-realizacja-kadr .film-przycisk:hover {
+  translate: none;
+}
+.w4 .g4-realizacja-kadr .film-przycisk:hover .film-ikona {
+  scale: 1.08;
+  box-shadow: var(--poswiata);
+}
+.g4-realizacja-tresc {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linia);
+}
+.g4-realizacja-liczba {
+  font-weight: 900;
+  font-size: clamp(2.75rem, 1.4rem + 3.6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--biel-ciepla);
+  text-wrap: balance;
+}
+.g4-realizacja-opis {
+  max-width: 24rem;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  color: var(--granat-200);
+}
+.g4-realizacje-link {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+@media (min-width: 62rem) {
+  .g4-realizacja {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .g4-realizacja:nth-child(even) .g4-realizacja-kadr {
+    order: 2;
+  }
+}
+
+/* ---------- 4.9 Dla kogo ma sens i trzy liczby ---------- */
+.g4-pasuje {
+  background: var(--granat-800);
+}
+.g4-listy {
+  display: grid;
+  gap: 1.25rem;
+}
+.w4 .g4-lista {
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border: 1px solid var(--linia);
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.03);
+}
+.g4-lista-tytul {
+  font-size: clamp(1.875rem, 1.2rem + 2.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.g4-lista .punkty {
+  gap: 1rem;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+}
+@media (min-width: 48rem) {
+  .g4-listy {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.g4-trzy {
+  margin-top: clamp(4rem, 8vw, 7rem);
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--linia);
+}
+.g4-trzy-wstep {
+  max-width: 20ch;
+  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.g4-trzy-lista {
+  display: grid;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  counter-reset: trzy;
+}
+.g4-trzy-lista li {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--linia);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  counter-increment: trzy;
+}
+/* Trzy wielkie cyfry: świecą jak słońce */
+.g4-trzy-lista li::before {
+  content: counter(trzy);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  color: var(--rudy-500);
+  text-shadow:
+    0 0 1.5rem rgb(210 89 34 / 0.55),
+    0 0 4rem rgb(210 89 34 / 0.3);
+}
+.g4-trzy-dol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.g4-trzy-stopka {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  color: var(--granat-200);
+}
+@media (min-width: 48rem) {
+  .g4-trzy-lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--linia);
+  }
+  .g4-trzy-lista li {
+    padding: 2rem 2rem 2rem 0;
+    border-top: 0;
+  }
+  .g4-trzy-lista li + li {
+    padding-left: 2rem;
+    border-left: 1px solid var(--linia);
+  }
+}
+
+/* ---------- 4.10 Pięć kroków: oś czasu ---------- */
+.g4-kroki {
+  border-top: 1px solid var(--linia);
+}
+.g4-os-czasu {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+  padding-left: 2.25rem;
+}
+/* Linia osi: od pierwszego, świecącego punktu w głąb nocy */
+.g4-os-czasu::before {
+  content: '';
+  position: absolute;
+  left: 0.4rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--rudy-500), var(--linia-mocna) 22%, var(--linia-mocna) 85%, rgb(255 255 255 / 0));
+}
+.g4-os-czasu li {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.g4-punkt {
+  position: absolute;
+  left: -2.25rem;
+  top: 0.05rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid var(--granat-200);
+  border-radius: 50%;
+  background: var(--granat-950);
+}
+.g4-os-czasu li:first-child .g4-punkt {
+  border-color: var(--rudy-500);
+  background: var(--rudy-500);
+  box-shadow: var(--poswiata-mala);
+}
+.g4-os-czasu h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.g4-os-czasu p {
+  font-size: 1rem;
+  color: var(--granat-200);
+}
+.g4-kroki-stopka {
+  max-width: 44rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linia);
+  color: var(--granat-200);
+}
+@media (min-width: 62rem) {
+  .g4-os-czasu {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding: 3rem 0 0;
+  }
+  .g4-os-czasu::before {
+    left: 0;
+    right: 0;
+    top: 0.4rem;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(to right, var(--rudy-500), var(--linia-mocna) 18%, var(--linia-mocna) 90%, rgb(255 255 255 / 0));
+  }
+  .g4-punkt {
+    left: 0;
+    top: -3rem;
+  }
+}
+
+/* ---------- 4.11 Pytania (strona główna i podstrony) ---------- */
+.w4 .s-faq {
+  border-top: 1px solid var(--linia);
+}
+.w4 .faq-pytanie summary {
+  min-height: 3.5rem;
+}
+.w4 .faq-pytanie h3 {
+  font-size: clamp(1.125rem, 1rem + 0.55vw, 1.4375rem);
+  letter-spacing: -0.02em;
+  transition: color 0.4s;
+}
+.w4 .faq-pytanie summary:hover h3 {
+  color: var(--rudy-200);
+}
+.w4 .faq-znak {
+  border-color: var(--linia-mocna);
+}
+.w4 .faq-pytanie[open] .faq-znak {
+  border-color: var(--rudy-500);
+  background: var(--rudy-500);
+  color: var(--biel-ciepla);
+  box-shadow: var(--poswiata-mala);
+}
+.w4 .faq-pytanie > p {
+  color: var(--granat-200);
+}
+/* Ramka boczna: cienki obrys, rudy brzeg i blask w rogu */
+.w4 .faq-bok {
+  gap: 1.1rem;
+  border: 1px solid var(--linia);
+  border-left: 2px solid var(--rudy-500);
+  border-radius: var(--r);
+  background:
+    radial-gradient(circle at 100% 0, rgb(210 89 34 / 0.2), rgb(210 89 34 / 0) 55%),
+    rgb(255 255 255 / 0.03);
+  color: var(--biel-ciepla);
+}
+.w4 .faq-bok h3 {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.w4 .faq-bok .przycisk.obrys {
+  border-color: rgb(252 249 243 / 0.45);
+}
+
+/* ---------- 4.12 Zamknięcie: wschód słońca ---------- */
+.g4-final {
+  --woda-wys: clamp(4rem, 9vw, 7rem);
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0;
+  border-top: 1px solid var(--linia);
+  text-align: center;
+  background: linear-gradient(
+    to bottom,
+    var(--granat-950) 0%,
+    var(--granat-950) 30%,
+    color-mix(in srgb, var(--granat-800) 72%, var(--rudy-900)) 100%
+  );
+}
+.g4-final-w {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+}
+.g4-final h2 {
+  max-width: 13ch;
+  font-size: clamp(2.75rem, 1rem + 6.2vw, 7.25rem);
+  line-height: 0.93;
+  letter-spacing: -0.05em;
+}
+.g4-final p {
+  max-width: 36rem;
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.375rem);
+  color: var(--granat-200);
+}
+.g4-final .przycisk {
+  margin-top: 0.75rem;
+}
+.g4-final-scena {
+  position: relative;
+  height: clamp(15rem, 32vw, 26rem);
+  margin-top: clamp(1rem, 4vw, 3rem);
+}
+.g4-final-niebo {
+  position: absolute;
+  top: -40rem;
+  left: 0;
+  right: 0;
+  bottom: var(--woda-wys);
+  overflow: hidden;
+  pointer-events: none;
+}
+.g4-final-slonce {
+  left: 50%;
+  bottom: 0;
+  width: clamp(10rem, 26vw, 22rem);
+  translate: -50% 18%;
+}
+.g4-final-woda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  bottom: 0;
+  height: var(--woda-wys);
+  color: var(--granat-950);
+  background:
+    radial-gradient(ellipse 18% 100% at 50% 0, rgb(210 89 34 / 0.75), rgb(210 89 34 / 0.15) 65%, rgb(210 89 34 / 0) 100%),
+    color-mix(in srgb, var(--granat-800) 72%, var(--rudy-900));
+}
+
+/* =========================================================
+   5. Podstrony
+   ========================================================= */
+
+/* ---------- Wstęp: duży tytuł, zdjęcie z prawej przechodzi w noc, słońce wschodzi zza dolnej krawędzi ---------- */
+.w4 .s-wstep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(3rem, 8vw, 7rem) clamp(4rem, 9vw, 8rem);
+  border-bottom: 1px solid var(--linia-mocna);
+  background: var(--granat-950);
+}
+.w4 .s-wstep::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: clamp(2rem, 12vw, 14rem);
+  bottom: 0;
+  width: clamp(9rem, 18vw, 17rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: 0 55%;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--rudy-200) 30%, var(--rudy-500)) 0%,
+    var(--rudy-500) 52%,
+    color-mix(in srgb, var(--rudy-500) 82%, var(--rudy-700)) 100%
+  );
+  box-shadow: var(--poswiata);
+}
+.w4 .wstep-tresc {
+  gap: 1.5rem;
+  max-width: 54rem;
+}
+.w4 .wstep-tytul {
+  font-size: clamp(2.75rem, 1.2rem + 4.6vw, 5.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+.w4 .wstep-lead {
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  color: var(--granat-200);
+}
+.w4 .kotwice a {
+  border: 1px solid var(--linia-mocna);
+  border-radius: var(--r-maly);
+  font-size: 0.9375rem;
+  transition:
+    border-color 0.4s,
+    background-color 0.4s,
+    color 0.4s;
+}
+.w4 .kotwice a:hover {
+  border-color: var(--rudy-500);
+  background: rgb(210 89 34 / 0.08);
+  color: var(--rudy-200);
+}
+.w4 .wstep-obraz img {
+  border-radius: var(--r);
+  background: var(--granat-800);
+}
+@media (min-width: 62rem) {
+  .w4 .s-wstep.ma-obraz {
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(32rem, 74vh, 46rem);
+  }
+  .w4 .s-wstep.ma-obraz > .s-w {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .w4 .s-wstep.ma-obraz .wstep-tresc {
+    max-width: 46rem;
+  }
+  /* Zdjęcie jako tło prawej połowy, wtapia się w granat */
+  .w4 .s-wstep.ma-obraz .wstep-obraz {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -2;
+    width: 58%;
+  }
+  .w4 .s-wstep.ma-obraz .wstep-obraz img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    filter: brightness(0.72) saturate(0.9);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 45%), linear-gradient(to top, transparent 0%, #000 30%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 45%), linear-gradient(to top, transparent 0%, #000 30%);
+    mask-composite: intersect;
+  }
+  .w4 .s-wstep.ma-obraz .wstep-obraz img.kadr-napisy {
+    object-position: 50% 0;
+  }
+}
+
+/* ---------- Karty: panele z cienkim obrysem i numerem w kroju mono ---------- */
+.w4 .karty {
+  counter-reset: karta;
+}
+.w4 .karta {
+  border: 1px solid var(--linia);
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.03);
+  counter-increment: karta;
+  transition:
+    border-color 0.6s,
+    background-color 0.6s;
+}
+.w4 .karta:hover {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.05);
+}
+.w4 .karta-tresc::before {
+  content: counter(karta, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--rudy-200);
+}
+.w4 .karta-tytul {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  letter-spacing: -0.025em;
+}
+.w4 .karta-media img,
+.w4 .karta-media video {
+  filter: brightness(0.88);
+  transition: filter 0.8s;
+}
+.w4 .karta:hover .karta-media img {
+  filter: none;
+}
+.w4 .karta-liczba,
+.w4 .liczba-wartosc {
+  color: var(--liczba);
+}
+.w4 .pary dt {
+  font-family: var(--mono);
+  font-weight: 400;
+  color: var(--rudy-200);
+}
+.w4 .lancuch li {
+  border: 1px solid var(--linia-mocna);
+  border-radius: var(--r-maly);
+  background: rgb(255 255 255 / 0.04);
+  color: var(--biel-ciepla);
+}
+.w4 .s-media img,
+.w4 .s-media video,
+.w4 .realizacja-media img,
+.w4 .galeria img,
+.w4 .tekst-media img {
+  background: var(--granat-800);
+}
+.w4 .s-media figcaption {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+.w4 .ramka {
+  border-radius: var(--r);
+}
+
+/* ---------- Kroki: numery w kroju mono, pierwszy świeci ---------- */
+.w4 .krok-nr {
+  border: 1px solid var(--linia-mocna);
+  background: var(--granat-950);
+  color: var(--rudy-200);
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.9375rem;
+}
+.w4 .krok:first-child .krok-nr {
+  border-color: var(--rudy-500);
+  box-shadow: var(--poswiata-mala);
+}
+.w4 .krok-tytul {
+  letter-spacing: -0.025em;
+}
+
+/* ---------- Liczby ---------- */
+.w4 .s-liczby {
+  --tlo: var(--granat-800);
+  --linia: rgb(255 255 255 / 0.14);
+  --liczba: var(--biel-ciepla);
+}
+.w4 .liczba {
+  position: relative;
+  border-top: 1px solid var(--linia-mocna);
+}
+.w4 .liczba::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 3rem;
+  height: 1px;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0.6rem rgb(210 89 34 / 0.9);
+}
+.w4 .liczba-wartosc {
+  letter-spacing: -0.045em;
+}
+
+/* ---------- Realizacje ---------- */
+.w4 .realizacja-media img {
+  border-radius: var(--r);
+  filter: brightness(0.85);
+  transition: filter 0.8s;
+}
+.w4 .realizacja:hover .realizacja-media img {
+  filter: none;
+}
+.w4 .realizacja-nazwa {
+  font-size: clamp(2.25rem, 1.3rem + 3.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.w4 .realizacja-kafel .realizacja-nazwa {
+  font-size: 1.625rem;
+  letter-spacing: -0.03em;
+}
+.w4 .realizacja-kafel {
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.03);
+}
+.w4 .realizacja-kafel .realizacja-media img {
+  border-radius: var(--r) var(--r) 0 0;
+}
+/* Przycisk filmu na zdjęciach podstron: ciemna pastylka z rudym, świecącym kołem */
+.w4 .film-przycisk {
+  border: 1px solid var(--linia-mocna);
+  border-radius: var(--r-maly);
+  background: rgb(16 23 32 / 0.82);
+  color: var(--biel-ciepla);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.w4 .film-ikona {
+  box-shadow: var(--poswiata-mala);
+}
+.w4 .film-okno::backdrop {
+  background: rgb(16 23 32 / 0.94);
+}
+
+/* ---------- Listy „tak / nie”, pasek udziału, kafle ---------- */
+.w4 .s-listy {
+  --tlo: var(--granat-800);
+  --linia: rgb(255 255 255 / 0.14);
+  --tlo-karty: rgb(255 255 255 / 0.03);
+}
+.w4 .lista {
+  border: 1px solid var(--linia);
+  border-radius: var(--r);
+}
+.w4 .lista-tytul {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  letter-spacing: -0.035em;
+}
+.w4 .pasek-udzialu span {
+  border-radius: var(--r-maly);
+  background: var(--biel-ciepla);
+  color: var(--granat-950);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.w4 .pasek-udzialu span + span {
+  border: 1px solid var(--linia-mocna);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--biel-ciepla);
+}
+.w4 .kafel {
+  border: 1px solid var(--linia);
+  border-radius: var(--r-maly);
+  background: rgb(255 255 255 / 0.04);
+}
+.w4 .kafel img {
+  border-radius: var(--r-maly);
+}
+
+/* ---------- Tabele: ciemne, z jasnymi liniami ---------- */
+.w4 .tabela-ramka {
+  border: 1px solid var(--linia);
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.02);
+}
+.w4 .tabela thead th {
+  border-bottom: 1px solid var(--linia-mocna);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--biel-ciepla);
+}
+.w4 .tabela thead th.tabela-legenda,
+.w4 .tabela-opis {
+  color: var(--granat-200);
+}
+.w4 .tabela thead th.tabela-legenda {
+  font-family: var(--mono);
+}
+.w4 .tabela tbody th {
+  font-weight: 500;
+  color: var(--granat-200);
+}
+.w4 .tabela tbody td {
+  color: var(--biel-ciepla);
+}
+.w4 .tabela tbody tr {
+  transition: background-color 0.4s;
+}
+.w4 .tabela tbody tr:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+.w4 .rp-bryla {
+  fill: rgb(255 255 255 / 0.05);
+  stroke: var(--granat-200);
+  stroke-width: 1.5;
+}
+.w4 .rp-krawedz {
+  stroke: var(--granat-200);
+  stroke-width: 1.5;
+}
+.w4 .rp-przegroda {
+  stroke: var(--rudy-500);
+}
+
+/* ---------- Pliki ---------- */
+.w4 .plik {
+  border: 1px solid var(--linia);
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.03);
+  transition: border-color 0.5s;
+}
+.w4 .plik:hover {
+  border-color: rgb(255 255 255 / 0.3);
+}
+.w4 .plik-format {
+  border: 1px solid rgb(255 197 173 / 0.45);
+  border-radius: var(--r-maly);
+  background: none;
+  color: var(--rudy-200);
+  font-family: var(--mono);
+  font-weight: 400;
+}
+
+/* ---------- Zespół, kanały ---------- */
+.w4 .osoba {
+  border-radius: var(--r);
+  background: rgb(255 255 255 / 0.03);
+}
+.w4 .osoba-znak {
+  border: 1px solid var(--rudy-500);
+  background: none;
+  color: var(--rudy-200);
+  font-family: var(--mono);
+  font-weight: 500;
+  box-shadow: 0 0 1.25rem rgb(210 89 34 / 0.3);
+}
+.w4 .zespol-filmy video {
+  border-radius: var(--r);
+}
+.w4 .kanal {
+  position: relative;
+  border-top: 1px solid var(--linia-mocna);
+}
+.w4 .kanal::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--rudy-500);
+  box-shadow: 0 0 0.6rem rgb(210 89 34 / 0.9);
+}
+.w4 .kanal dt {
+  font-family: var(--mono);
+  font-weight: 400;
+  color: var(--rudy-200);
+}
+
+/* ---------- Formularze: ciemne pola z jasnym obrysem ---------- */
+.w4 .pole input,
+.w4 .pole select,
+.w4 .pole textarea {
+  border: 1px solid rgb(252 249 243 / 0.32);
+  border-radius: var(--r-maly);
+  background: rgb(255 255 255 / 0.04);
+  color: var(--biel-ciepla);
+}
+.w4 .pole input::placeholder,
+.w4 .pole textarea::placeholder {
+  color: var(--granat-200);
+  opacity: 0.8;
+}
+.w4 .pole input:hover,
+.w4 .pole select:hover,
+.w4 .pole textarea:hover {
+  border-color: rgb(252 249 243 / 0.6);
+}
+.w4 .pole input:focus-visible,
+.w4 .pole select:focus-visible,
+.w4 .pole textarea:focus-visible {
+  border-color: var(--rudy-500);
+  box-shadow: 0 0 0 3px rgb(210 89 34 / 0.3);
+}
+.w4 .pole select option {
+  background: var(--granat-950);
+  color: var(--biel-ciepla);
+}
+.w4 .pole [aria-invalid='true'] {
+  border-color: var(--rudy-200);
+  box-shadow: 0 0 0 1px var(--rudy-200);
+}
+.w4 .pole-blad {
+  color: var(--rudy-200);
+}
+.w4 .pole-opis,
+.w4 .formularz-dopisek,
+.w4 .kalk-dopisek {
+  color: var(--granat-200);
+}
+.w4 .formularz-dopisek a {
+  color: var(--rudy-200);
+}
+.w4 .formularz-stan {
+  border-left: 2px solid var(--rudy-500);
+  border-radius: var(--r-maly);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--biel-ciepla);
+}
+/* Kalkulator poza stroną główną: panel wyniku zostaje ciemny */
+.w4 .kalk-form {
+  border-radius: var(--r);
+}
+.w4 .kalk-wynik,
+.w4 .kalk-wynik[data-poziom] {
+  border: 1px solid var(--linia);
+  border-radius: var(--r);
+  background: var(--granat-800);
+  color: var(--biel-ciepla);
+  box-shadow: none;
+}
+.w4 .kalk-wynik[data-poziom] .kalk-wynik-tekst,
+.w4 .kalk-wynik[data-poziom] .kalk-wynik-meta {
+  color: var(--granat-200);
+}
+
+/* ---------- Wezwanie do rozmowy: noc nad horyzontem i wschodzące słońce ---------- */
+.w4 .s-cta {
+  --tlo: var(--granat-950);
+  --tekst: var(--biel-ciepla);
+  padding-bottom: calc(var(--odstep) + clamp(5rem, 11vw, 9rem));
+  border-top: 1px solid var(--linia);
+  background: linear-gradient(
+    to bottom,
+    var(--granat-950) 25%,
+    color-mix(in srgb, var(--granat-800) 72%, var(--rudy-900)) 100%
+  );
+}
+.w4 .s-cta > .s-w {
+  position: static;
+}
+.w4 .s-cta > .s-w > :not(.cta-slonce) {
+  position: relative;
+  z-index: 1;
+}
+.w4 .cta-slonce {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(9rem, 20vw, 16rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 52%;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--rudy-200) 30%, var(--rudy-500)) 0%,
+    var(--rudy-500) 52%,
+    color-mix(in srgb, var(--rudy-500) 82%, var(--rudy-700)) 100%
+  );
+  box-shadow: var(--poswiata);
+}
+/* Linia horyzontu u dołu sekcji */
+.w4 .s-cta::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(to right, rgb(255 197 173 / 0), rgb(255 197 173 / 0.55), rgb(255 197 173 / 0));
+}
+.w4 .cta-tytul {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 1.2rem + 4.8vw, 5.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+.w4 .cta-tekst {
+  color: var(--granat-200);
+  font-weight: 400;
+}
+.w4 .s-cta .przycisk.glowny {
+  background: var(--rudy-700);
+  color: var(--biel-ciepla);
+}
+.w4 .s-cta .przycisk.glowny:hover {
+  background: color-mix(in srgb, var(--rudy-700) 82%, var(--rudy-500));
+}
+
+/* ---------- Strona prawna ---------- */
+.w4 .s-prawne .wstep-tytul {
+  font-size: clamp(2.5rem, 1.4rem + 3.6vw, 4.5rem);
+}
+
+/* =========================================================
+   6. Ruch: powolne, filmowe wejścia; wszystko wyłączone przy ograniczeniu ruchu
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  .w4.js [data-pokaz] {
+    translate: 0 2.5rem;
+    transition:
+      opacity 1.1s var(--ruch-wolny),
+      translate 1.2s var(--ruch-wolny);
+    transition-delay: calc(var(--i, 0) * 120ms);
+  }
+  .w4.js [data-pokaz].widac {
+    translate: 0;
+  }
+  /* Kadry technologii: poza wejściem mają też własne przejścia */
+  .w4.js .g4-kadr[data-pokaz] {
+    transition:
+      opacity 1.1s var(--ruch-wolny) calc(var(--i, 0) * 120ms),
+      translate 1.2s var(--ruch-wolny) calc(var(--i, 0) * 120ms);
+  }
+
+  /* Pierwszy ekran: tekst wchodzi powoli, słońce lekko się podnosi */
+  .g4-hero-tresc > * {
+    animation: g4-wejscie 1.2s var(--ruch-wolny) both;
+  }
+  .g4-hero-tresc > :nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .g4-hero-tresc > :nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .g4-hero-tresc > :nth-child(4) {
+    animation-delay: 0.45s;
+  }
+  .g4-hero-slonce {
+    animation: g4-wschod 2.8s var(--ruch-wolny) 0.2s both;
+  }
+  .g4-hero-woda {
+    animation: g4-woda 2s var(--ruch-wolny) 0.4s both;
+  }
+  .g4-hero-dol {
+    animation: g4-pojaw 1.6s var(--ruch) 0.8s both;
+  }
+
+  /* Poświata każdego słońca bardzo wolno oddycha */
+  .g4-slonce::after {
+    animation: g4-poswiata 9s ease-in-out infinite alternate;
+  }
+
+  /* Wschód słońca w zamknięciu strony */
+  .g4-final-slonce {
+    transition: translate 2.8s var(--ruch-wolny);
+  }
+  /* Scena nie przesuwa się przy wejściu; wschodzi tylko słońce */
+  .w4.js .g4-final-scena[data-pokaz] {
+    opacity: 1;
+    translate: none;
+  }
+  .w4.js .g4-final-scena:not(.widac) .g4-final-slonce {
+    translate: -50% 105%;
+  }
+}
+@keyframes g4-wejscie {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+@keyframes g4-wschod {
+  from {
+    translate: 0 38%;
+    opacity: 0.3;
+  }
+}
+@keyframes g4-woda {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 50%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes g4-pojaw {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes g4-poswiata {
+  from {
+    opacity: 0.5;
+    scale: 0.93;
+  }
+  to {
+    opacity: 1;
+    scale: 1.07;
+  }
+}
+
+/* =========================================================
+   7. Drobne poprawki układu
+   ========================================================= */
+/* Tytuł tabeli nie może dotykać ramki tabeli */
+.w4 .tabela-opis-sekcji {
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 62rem) {
+  .w4 .s-tabela:has(.tabela-parametry) .tabela-opis-sekcji {
+    margin-bottom: 0;
+  }
+}
+/* Na telefonie panel wyniku kalkulatora nie musi być tak wysoki */
+@media (max-width: 47.99rem) {
+  .w4 .g4-kalk .kalk-wynik,
+  .w4 .g4-kalk .kalk-wynik[data-poziom] {
+    min-height: 20rem;
+    padding-bottom: 9.5rem;
+  }
+  .w4 .s-wstep::after {
+    right: -2rem;
+    width: 9rem;
+  }
+}
+/* Pasek udziału na wąskim ekranie: dwie części jedna pod drugą, bez wychodzenia poza ekran */
+@media (max-width: 47.99rem) {
+  .w4 .pasek-udzialu {
+    flex-wrap: wrap;
+  }
+  .w4 .pasek-udzialu span {
+    min-width: 0;
+    flex-basis: auto;
+  }
+}
+
+/* =========================================================
+   8. Druga runda poprawek
+   ========================================================= */
+/* Łańcuch obszarów: zamiast znaku ▸, który po zawinięciu wiersza lądował w sąsiednim kafelku,
+   cienka świecąca kreska w odstępie. Na telefonie kafelki stoją jeden pod drugim. */
+.w4 .lancuch {
+  gap: 0.75rem 1.75rem;
+}
+.w4 .lancuch li {
+  position: relative;
+}
+.w4 .lancuch li:not(:last-child) {
+  margin-right: 0;
+}
+.w4 .lancuch li:not(:last-child)::after {
+  content: none;
+}
+.w4 .lancuch li + li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 1.75rem;
+  height: 1px;
+  background: linear-gradient(to right, var(--linia-mocna), var(--rudy-500));
+  box-shadow: 0 0 0.4rem rgb(210 89 34 / 0.6);
+}
+@media (max-width: 47.99rem) {
+  .w4 .lancuch {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .w4 .lancuch li + li::before {
+    top: auto;
+    bottom: 100%;
+    right: auto;
+    left: 1.5rem;
+    width: 1px;
+    height: 0.75rem;
+    background: linear-gradient(to bottom, var(--linia-mocna), var(--rudy-500));
+  }
+}
+
+/* Kadry z filmów klientów: przy 2:1 wypalone napisy wciąż wchodziły w kadr i pod przycisk filmu */
+.w4 img.kadr-napisy {
+  aspect-ratio: 2.39 / 1;
+  object-position: 50% 0;
+}
+
+/* Tabela porównania na telefonie przewija się w bok: pierwsza kolumna zostaje na miejscu,
+   więc zawsze widać, czego dotyczy wiersz */
+@media (max-width: 47.99rem) {
+  /* szerokość dobrana tak, żeby spod prawej krawędzi wystawał skrawek następnej kolumny: widać, że można przewinąć */
+  .w4 .tabela-porownanie {
+    min-width: 32rem;
+  }
+  .w4 .tabela-porownanie th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 8.5rem;
+    min-width: 8.5rem;
+    background: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.05)), var(--tlo);
+    box-shadow: 1px 0 0 var(--linia-mocna);
+  }
+  .w4 .tabela-porownanie th,
+  .w4 .tabela-porownanie td {
+    padding: 0.85rem 1rem;
+  }
+}
+
+/* Kontakt: na komputerze pola obok siebie w ramce, zamiast wąskiej kolumny przy pustej prawej połowie */
+@media (min-width: 48rem) {
+  .w4 .formularz-kontakt {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+    max-width: 56rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--linia);
+    border-radius: var(--r);
+    background: rgb(255 255 255 / 0.03);
+  }
+  .w4 .formularz-kontakt > :not(.pole) {
+    grid-column: 1 / -1;
+  }
+}
+/* Pozostałe formularze z nagłówkiem (społeczność): nagłówek po lewej, formularz po prawej */
+@media (min-width: 62rem) {
+  .w4 .s-formularz:not(.s-formularz-kontakt) > .s-w:has(> .s-glowka) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+  .w4 .s-formularz:not(.s-formularz-kontakt) > .s-w > .s-glowka {
+    margin-bottom: 0;
+  }
+  .w4 .s-formularz:not(.s-formularz-kontakt) .formularz {
+    max-width: none;
+  }
+}
+
+/* Kanały kontaktu: piąty kanał (dane spółki) sam w drugim rzędzie dostaje dwie kolumny,
+   żeby numery KRS, NIP i REGON nie łamały się w wąskim słupku */
+@media (min-width: 62rem) {
+  .w4 .kanaly {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .w4 .kanaly > .kanal:nth-child(5):last-child {
+    grid-column: span 2;
+  }
+}
+
+/* Skróty wdrożeń: kafle ze zdjęciem w pierwszym rzędzie, bez zdjęcia pod nimi (kolejność w kodzie bez zmian) */
+.w4 .realizacje-skrot .realizacja-kafel.ma-obraz {
+  order: -1;
+}

@@ -1,0 +1,82 @@
+---
+// Zawartość <head>: tytuł, opis, dane dla wyszukiwarek, czcionka i style. Wspólna dla wszystkich propozycji.
+import { FIRMA, STOPKA } from '../tresc/firma.ts';
+import type { Link } from '../tresc/typy.ts';
+import { plik } from './narzedzia.ts';
+
+interface Props {
+  w: number;
+  tytul: string;
+  opis: string;
+  slug?: string;
+  okruszki?: Link[];
+  /** Pytania i odpowiedzi ze strony (trafiają do danych strukturalnych, jeśli mają prawdziwą odpowiedź). */
+  pytania?: { pytanie: string; odpowiedz: string }[];
+  /** Dodatkowe arkusze stylów propozycji, ścieżki względem public/. */
+  style?: string[];
+  /** Zdjęcie do wczytania z wyprzedzeniem (pierwszy ekran). */
+  wczytaj?: string;
+}
+const { w, tytul, opis, slug = '', okruszki = [], pytania = [], style = [], wczytaj } = Astro.props;
+
+// Adresy w danych strukturalnych wskazują docelową domenę, nie adres podglądu.
+const DOMENA = 'https://aurema.pl';
+const kanoniczny = `${DOMENA}/${slug ? slug + '/' : ''}`;
+const dane: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${DOMENA}/#firma`,
+    name: FIRMA.nazwa,
+    alternateName: FIRMA.marka,
+    url: `${DOMENA}/`,
+    logo: `${DOMENA}/marka/aurema-logo-kolor.svg`,
+    slogan: STOPKA.haslo,
+    address: { '@type': 'PostalAddress', streetAddress: FIRMA.ulica, postalCode: FIRMA.kod, addressLocality: FIRMA.miasto, addressCountry: 'PL' },
+    taxID: FIRMA.nip,
+    sameAs: STOPKA.kontakt.linki.map((l) => l.href),
+  },
+];
+if (slug) {
+  const sciezka = [{ tekst: 'Strona główna', href: '/' }, ...okruszki, { tekst: tytul.replace(/ - AUREMA$/, ''), href: `/${slug}/` }];
+  dane.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: sciezka.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.tekst, item: DOMENA + o.href })),
+  });
+} else {
+  dane.push({ '@context': 'https://schema.org', '@type': 'WebSite', url: `${DOMENA}/`, name: FIRMA.marka, inLanguage: 'pl-PL', publisher: { '@id': `${DOMENA}/#firma` } });
+}
+const zOdpowiedzia = pytania.filter((p) => p.odpowiedz && !p.odpowiedz.startsWith('['));
+if (zOdpowiedzia.length) {
+  dane.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: zOdpowiedzia.map((p) => ({ '@type': 'Question', name: p.pytanie, acceptedAnswer: { '@type': 'Answer', text: p.odpowiedz } })),
+  });
+}
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{tytul}</title>
+{opis && <meta name="description" content={opis} />}
+<!-- Podgląd propozycji: nie do indeksowania. Na docelowej stronie ta linia znika, a zostaje adres kanoniczny poniżej. -->
+<meta name="robots" content="noindex, nofollow" />
+<meta name="aurema:kanoniczny" content={kanoniczny} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pl_PL" />
+<meta property="og:site_name" content={FIRMA.marka} />
+<meta property="og:title" content={tytul} />
+{opis && <meta property="og:description" content={opis} />}
+<meta name="theme-color" content="#1E2835" />
+<link rel="icon" href={plik('favicon.svg')} type="image/svg+xml" />
+<link rel="icon" href={plik('favicon.ico')} sizes="32x32" />
+<link rel="apple-touch-icon" href={plik('apple-touch-icon.png')} />
+<link rel="preload" href={plik('fonty/DMSans-opsz-wght-latin-ext.woff2')} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={plik('fonty/DMSans-opsz-wght-latin.woff2')} as="font" type="font/woff2" crossorigin />
+{wczytaj && <link rel="preload" as="image" href={plik(`media/${wczytaj}`)} fetchpriority="high" />}
+<link rel="stylesheet" href={plik('wspolne/baza.css')} />
+<link rel="stylesheet" href={plik(`w${w}/styl.css`)} />
+{style.map((s) => <link rel="stylesheet" href={plik(s)} />)}
+{dane.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+<script is:inline>document.documentElement.classList.add('js');</script>

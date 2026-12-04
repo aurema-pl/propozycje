@@ -1,0 +1,22 @@
+---
+// Mała pastylka w rogu ekranu: która to propozycja, przejście do sąsiedniej (ta sama podstrona) i do listy wszystkich.
+// Istnieje tylko w podglądzie pięciu propozycji; na docelowej stronie jej nie będzie.
+import { WARIANTY } from '../tresc/warianty.ts';
+import { BAZA } from './narzedzia.ts';
+
+interface Props {
+  w: number;
+  slug?: string;
+}
+const { w, slug = '' } = Astro.props;
+const ten = WARIANTY.find((x) => x.nr === w)!;
+const sasiad = (n: number) => `${BAZA}/${((n - 1 + WARIANTY.length) % WARIANTY.length) + 1}/${slug ? slug + '/' : ''}`;
+---
+<aside class="pasek-prop" aria-label="Podgląd propozycji">
+  <a class="pasek-prop-strzalka" href={sasiad(w - 1)} aria-label="Poprzednia propozycja">‹</a>
+  <a class="pasek-prop-nazwa" href={`${BAZA}/`} title="Wszystkie propozycje">
+    <span class="pasek-prop-nr">{w}/{WARIANTY.length}</span>
+    <span class="pasek-prop-tekst">{ten.nazwa}</span>
+  </a>
+  <a class="pasek-prop-strzalka" href={sasiad(w + 1)} aria-label="Następna propozycja">›</a>
+</aside>

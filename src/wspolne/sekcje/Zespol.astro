@@ -1,0 +1,48 @@
+---
+import type { Zespol } from '../../tresc/typy.ts';
+import Petla from '../Petla.astro';
+import { sierotki as t } from '../narzedzia.ts';
+
+interface Props {
+  s: Zespol;
+  w: number;
+}
+const { s } = Astro.props;
+const inicjaly = (imie: string) =>
+  imie
+    .split(/\s+/)
+    .map((x) => x[0])
+    .join('');
+---
+<section class:list={['s', 's-zespol', s.ton && `ton-${s.ton}`]} id={s.id}>
+  <div class="s-w">
+    <header class="s-glowka">
+      <h2 class="s-tytul">{t(s.tytul)}</h2>
+    </header>
+    <ul class="osoby">
+      {
+        s.osoby.map((o) => (
+          <li class="osoba">
+            <span class="osoba-znak" aria-hidden="true">
+              {inicjaly(o.imie)}
+            </span>
+            <p class="nadtytul">{o.rola}</p>
+            <h3 class="osoba-imie">{o.imie}</h3>
+            <p>{t(o.tekst)}</p>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      s.filmy && (
+        <ul class="zespol-filmy">
+          {s.filmy.map((f) => (
+            <li>
+              <Petla klucz={f} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>

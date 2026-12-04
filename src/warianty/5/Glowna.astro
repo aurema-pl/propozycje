@@ -1,0 +1,306 @@
+---
+// Propozycja 5 „Plakat”: strona główna.
+// Pomysł: strona jak seria plakatów. Każda sekcja to jedna płaszczyzna koloru z marki, wielkie słońce
+// (płaskie koło) wraca w różnych kolorach i miejscach, tytuły są złożone szeryfem jak w magazynie.
+// Klasy strony głównej mają przedrostek g5-, wygląd jest w public/w5/styl.css.
+import * as g from '../../tresc/glowna.ts';
+import { REALIZACJE } from '../../tresc/realizacje.ts';
+import Kalkulator from '../../wspolne/Kalkulator.astro';
+import Logotypy from '../../wspolne/Logotypy.astro';
+import Obraz from '../../wspolne/Obraz.astro';
+import Petla from '../../wspolne/Petla.astro';
+import PrzedPo from '../../wspolne/PrzedPo.astro';
+import PrzyciskFilmu from '../../wspolne/PrzyciskFilmu.astro';
+import Woda from '../../wspolne/Woda.astro';
+import { adres, obraz, sierotki as t } from '../../wspolne/narzedzia.ts';
+import Faq from '../../wspolne/sekcje/Faq.astro';
+import Uklad from './Uklad.astro';
+import { dwaZdania } from './zdania.ts';
+
+const W = 5;
+const a = (href: string) => adres(W, href);
+const realizacja = (id: string) => REALIZACJE.find((r) => r.id === id)!;
+const nr = (i: number) => String(i + 1).padStart(2, '0');
+const ZDJECIE_HERO = 'effimat-linia';
+const [metoda1, metoda2] = dwaZdania(g.metoda.tytul);
+---
+<Uklad tytul={g.meta.tytul} opis={g.meta.opis} pytania={g.faq.pytania} wczytaj={`${obraz(ZDJECIE_HERO).plik}-900.webp`}>
+  <!-- 1. Pierwszy ekran: plakat z wielkim słońcem -->
+  <section class="g5-hero">
+    <div class="s-w g5-hero-w">
+      <p class="g5-haslo">{g.hero.haslo}</p>
+      <h1 class="g5-h1">{t(g.hero.tytul)}</h1>
+      <div class="g5-hero-scena">
+        <div class="g5-slonce g5-hero-slonce" data-paralaksa="0.22" aria-hidden="true"><span></span></div>
+        <figure class="g5-plansza g5-hero-plansza">
+          <Obraz klucz={ZDJECIE_HERO} pilny sizes="(min-width: 62rem) 36vw, 80vw" />
+        </figure>
+      </div>
+      <div class="g5-hero-dol">
+        <p class="g5-lead">{t(g.hero.lead)}</p>
+        <div class="przyciski">
+          <a class="przycisk glowny" href={a(g.hero.przyciski[0].href)}>{g.hero.przyciski[0].tekst}</a>
+          <a class="przycisk obrys" href={a(g.hero.przyciski[1].href)}>{g.hero.przyciski[1].tekst}</a>
+        </div>
+      </div>
+    </div>
+    <div class="s-w g5-hero-logotypy">
+      <Logotypy />
+    </div>
+  </section>
+
+  <!-- 2. Sytuacja klienta: cztery nagłówki prasowe -->
+  <section class="g5-s g5-problemy">
+    <div class="s-w">
+      <header class="g5-glowka" data-pokaz>
+        <h2 class="g5-tytul">{t(g.problemy.tytul)}</h2>
+      </header>
+      <ol class="g5-problemy-lista">
+        {
+          g.problemy.elementy.map((p, i) => (
+            <li data-pokaz style={`--i:${i % 2}`}>
+              <span class="g5-maly-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{p.tytul}</h3>
+              <p>{t(p.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="g5-przedpo" data-pokaz>
+        <PrzedPo etykiety={g.przedPo.etykiety} opisPrzed={g.przedPo.opisPrzed} opisPo={g.przedPo.opisPo} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Oś strony: plakat „Najpierw proces. Potem technologia.” na pełny ekran -->
+  <section class="g5-metoda ton-ciemny" id={g.metoda.id}>
+    <div class="g5-slonce g5-metoda-slonce" data-paralaksa="0.18" aria-hidden="true"><span></span></div>
+    <div class="s-w g5-metoda-w">
+      <h2 class="g5-metoda-tytul" data-pokaz><span>{metoda1}</span> <em>{metoda2}</em></h2>
+      <p class="g5-metoda-lead" data-pokaz style="--i:1">{t(g.metoda.lead)}</p>
+      <ol class="g5-metoda-kroki">
+        {
+          g.metoda.kroki.map((k, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <span class="g5-wielki-nr" aria-hidden="true">{i + 1}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <Woda class="g5-metoda-woda" horyzont={false} />
+  </section>
+
+  <!-- 4. Co zyskujesz: trzy wiersze redakcyjne i film jako plansza -->
+  <section class="g5-s g5-zyski" id={g.zyski.id}>
+    <div class="s-w">
+      <header class="g5-glowka" data-pokaz>
+        <h2 class="g5-tytul">{t(g.zyski.tytul)}</h2>
+      </header>
+      <div class="g5-zyski-uklad">
+        <ol class="g5-zyski-lista">
+          {
+            g.zyski.elementy.map((e, i) => (
+              <li data-pokaz style={`--i:${i}`}>
+                <span class="g5-wielki-nr" aria-hidden="true">{e.nr}</span>
+                <div>
+                  <p class="g5-podpis">{e.zakladka}</p>
+                  <h3>{t(e.tytul)}</h3>
+                  <p>{t(e.tekst)}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <figure class="g5-plansza g5-zyski-film" data-pokaz>
+          <Petla klucz={g.zyski.film} />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Technologia: spis treści magazynu -->
+  <section class="g5-s g5-tech" id={g.technologie.id}>
+    <div class="s-w">
+      <header class="g5-glowka g5-glowka-2" data-pokaz>
+        <h2 class="g5-tytul">{t(g.technologie.tytul)}</h2>
+        <p class="g5-glowka-lead">{t(g.technologie.lead)}</p>
+      </header>
+      <ol class="g5-spis">
+        {
+          g.technologie.obszary.map((o, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <a class="g5-spis-wiersz" href={a(o.href)}>
+                <span class="g5-spis-nr" aria-hidden="true">{nr(i)}</span>
+                <h3 class="g5-spis-nazwa">{o.nazwa}</h3>
+                <figure class="g5-spis-foto">
+                  <Obraz klucz={o.obraz} alt="" sizes="(min-width: 62rem) 24rem, 90vw" />
+                </figure>
+                <p class="g5-spis-tekst">{t(o.tekst)}</p>
+                <span class="g5-spis-strzalka" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="g5-tech-stopka" data-pokaz>
+        <span>{g.technologie.stopka}</span>
+        <a class="link" href={a(g.technologie.link.href)}>{g.technologie.link.tekst}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6. Efekt: rudy plakat, zdjęcie w duotonie, słońce w ciepłej bieli -->
+  <section class="g5-efekt">
+    <div class="s-w g5-efekt-w">
+      <div class="g5-efekt-tekst">
+        <h2 data-pokaz>{t(g.efekt.tytul)}</h2>
+        <p class="g5-efekt-lead" data-pokaz style="--i:1">{t(g.efekt.lead)}</p>
+      </div>
+      <div class="g5-efekt-scena">
+        <div class="g5-slonce g5-efekt-slonce" data-paralaksa="0.16" aria-hidden="true"><span></span></div>
+        <figure class="g5-plansza g5-duoton-rudy" data-pokaz>
+          <Obraz klucz={g.efekt.obraz} sizes="(min-width: 62rem) 40vw, 90vw" />
+        </figure>
+      </div>
+    </div>
+    <div class="g5-efekt-pas">
+      <ol class="s-w g5-efekt-lista">
+        {
+          g.efekt.elementy.map((e, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <span class="g5-maly-nr" aria-hidden="true">{nr(i)}</span>
+              <h3>{t(e.tytul)}</h3>
+              <p>{t(e.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 7. Kalkulator: formularz jak papierowy, wynik jak mały plakat ze słońcem -->
+  <section class="g5-s g5-kalk" id={g.kalkulator.id}>
+    <div class="s-w">
+      <header class="g5-glowka" data-pokaz>
+        <p class="g5-podpis">{g.kalkulator.nadtytul}</p>
+        <h2 class="g5-tytul">{t(g.kalkulator.tytul)}</h2>
+      </header>
+      <Kalkulator w={W}>
+        <div slot="ozdoba" class="g5-kalk-scena" aria-hidden="true">
+          <span class="g5-kalk-slonce"></span>
+          <Woda class="g5-kalk-woda" horyzont={false} />
+        </div>
+      </Kalkulator>
+    </div>
+  </section>
+
+  <!-- 8. Realizacje: wielkie liczby i kadry z filmów -->
+  <section class="g5-s g5-realizacje ton-ciemny" id={g.realizacje.id}>
+    <div class="g5-slonce g5-realizacje-slonce" data-paralaksa="0.2" aria-hidden="true"><span></span></div>
+    <div class="s-w">
+      <header class="g5-glowka" data-pokaz>
+        <p class="g5-podpis">{g.realizacje.nadtytul}</p>
+        <h2 class="g5-tytul">{t(g.realizacje.tytul)}</h2>
+        <p class="g5-glowka-lead">{t(g.realizacje.lead)}</p>
+      </header>
+      <ol class="g5-real-lista">
+        {
+          g.realizacje.elementy.map((e) => {
+            const r = realizacja(e.id);
+            return (
+              <li class="g5-real" data-pokaz>
+                <div class="g5-real-tekst">
+                  <p class="g5-podpis">{e.meta}</p>
+                  <p class="g5-real-liczba">{t(e.wartosc)}</p>
+                  <p class="g5-real-opis">{t(e.opis)}</p>
+                </div>
+                <figure class="g5-plansza g5-real-kadr">
+                  {r.obraz && <Obraz klucz={r.obraz} sizes="(min-width: 62rem) 46vw, 92vw" />}
+                  {r.film && <PrzyciskFilmu klucz={r.film} o={r.nazwa} />}
+                </figure>
+              </li>
+            );
+          })
+        }
+      </ol>
+      <a class="przycisk obrys g5-real-link" href={a(g.realizacje.link.href)}>{g.realizacje.link.tekst}</a>
+    </div>
+  </section>
+
+  <!-- 9. Dla kogo ma sens: dwie szpalty na zielonym tle i trzy liczby -->
+  <section class="g5-s g5-pasuje">
+    <div class="s-w">
+      <div class="g5-szpalty">
+        <div class="g5-szpalta g5-szpalta-tak" data-pokaz>
+          <h2>{g.pasuje.tak.tytul}</h2>
+          <ul>
+            {g.pasuje.tak.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+        <div class="g5-szpalta g5-szpalta-nie" data-pokaz style="--i:1">
+          <h2>{g.pasuje.nie.tytul}</h2>
+          <ul>
+            {g.pasuje.nie.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="g5-trzy">
+        <p class="g5-trzy-wstep" data-pokaz>{t(g.trzyLiczby.wstep)}</p>
+        <ol class="g5-trzy-lista">
+          {
+            g.trzyLiczby.punkty.map((p, i) => (
+              <li data-pokaz style={`--i:${i}`}>
+                <span class="g5-wielki-nr" aria-hidden="true">{i + 1}</span>
+                <span>{t(p)}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="g5-trzy-dol" data-pokaz>
+          <p>{t(g.trzyLiczby.stopka)}</p>
+          <a class="przycisk glowny" href={a(g.trzyLiczby.przycisk.href)}>{g.trzyLiczby.przycisk.tekst}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Pięć kroków: pięć kolumn z wielkimi numerami -->
+  <section class="g5-s g5-kroki" id={g.kroki.id}>
+    <div class="s-w">
+      <header class="g5-glowka" data-pokaz>
+        <h2 class="g5-tytul">{t(g.kroki.tytul)}</h2>
+      </header>
+      <ol class="g5-kroki-lista">
+        {
+          g.kroki.kroki.map((k, i) => (
+            <li data-pokaz style={`--i:${i}`}>
+              <span class="g5-wielki-nr" aria-hidden="true">{i + 1}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="g5-kroki-stopka" data-pokaz>{t(g.kroki.stopka)}</p>
+    </div>
+  </section>
+
+  <!-- 11. Pytania (wspólny komponent, styl redakcyjny w arkuszu) -->
+  <Faq s={{ typ: 'faq', ...g.faq }} w={W} />
+
+  <!-- 12. Zamknięcie: ostatni plakat, słońce wschodzi nad wodą przy przewijaniu -->
+  <section class="g5-final ton-ciemny" id={g.finalCta.id}>
+    <div class="s-w g5-final-w">
+      <h2 data-pokaz>{t(g.finalCta.tytul)}</h2>
+      <p data-pokaz style="--i:1">{t(g.finalCta.tekst)}</p>
+      <a class="przycisk glowny duzy" data-pokaz style="--i:2" href={a(g.finalCta.przycisk.href)}>{g.finalCta.przycisk.tekst}</a>
+    </div>
+    <div class="g5-final-scena" aria-hidden="true">
+      <div class="g5-slonce g5-final-slonce" data-paralaksa="-0.3"><span></span></div>
+      <Woda class="g5-final-woda" horyzont={false} />
+    </div>
+  </section>
+</Uklad>
