@@ -1,0 +1,273 @@
+---
+// Propozycja 6 „Hala”: strona główna.
+// Pomysł: Aurema zaczyna od procesu, nie od maszyny, więc pierwszy ekran pokazuje proces: tę samą halę przed
+// automatyzacją i po niej. Kolory rysunku obowiązują potem na całej stronie: rudy znaczy „to dziś kosztuje”
+// (droga operatora, problemy), zielony „to odzyskujesz” (posadzka, efekty, liczby z wdrożeń), granat to urządzenia
+// i wszystko, w co się klika. Reszta strony jest spokojna: lekkie, duże tytuły i dużo powietrza.
+import * as g from '../../tresc/glowna.ts';
+import { REALIZACJE } from '../../tresc/realizacje.ts';
+import Kalkulator from '../../wspolne/Kalkulator.astro';
+import Logotypy from '../../wspolne/Logotypy.astro';
+import Obraz from '../../wspolne/Obraz.astro';
+import Petla from '../../wspolne/Petla.astro';
+import PrzyciskFilmu from '../../wspolne/PrzyciskFilmu.astro';
+import { adres, sierotki as t } from '../../wspolne/narzedzia.ts';
+import Faq from '../../wspolne/sekcje/Faq.astro';
+import Hala from './Hala.astro';
+import Uklad from './Uklad.astro';
+
+const W = 6;
+const a = (href: string) => adres(W, href);
+const realizacja = (id: string) => REALIZACJE.find((r) => r.id === id)!;
+---
+<Uklad tytul={g.meta.tytul} opis={g.meta.opis} pytania={g.faq.pytania}>
+  <!-- 1. Pierwszy ekran: hala przed i po -->
+  <section class="g-hero">
+    <div class="g-hero-w">
+      <div class="g-hero-tresc">
+        <p class="g-haslo">{g.hero.haslo}</p>
+        <h1>{t(g.hero.tytul)}</h1>
+        <p class="g-lead">{t(g.hero.lead)}</p>
+        <div class="przyciski">
+          <a class="przycisk glowny" href={a(g.hero.przyciski[0].href)}>{g.hero.przyciski[0].tekst}</a>
+          <a class="przycisk obrys" href={a(g.hero.przyciski[1].href)}>{g.hero.przyciski[1].tekst}</a>
+        </div>
+      </div>
+      <Hala />
+    </div>
+    <div class="s-w">
+      <Logotypy class="g-logotypy" />
+    </div>
+  </section>
+
+  <!-- 2. Sytuacja klienta: to, co na rysunku jest rude -->
+  <section class="s g-dwa g-problemy">
+    <div class="s-w">
+      <header class="g-glowka">
+        <h2>{t(g.problemy.tytul)}</h2>
+      </header>
+      <ul class="g-problemy-lista">
+        {
+          g.problemy.elementy.map((p) => (
+            <li>
+              <h3>{p.tytul}</h3>
+              <p>{t(p.tekst)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. Oś firmy: najpierw proces, potem technologia -->
+  <section class="s ton-ciemny g-metoda" id={g.metoda.id}>
+    <div class="s-w">
+      <header class="g-metoda-glowka">
+        <h2>{t(g.metoda.tytul)}</h2>
+        <p class="s-lead">{t(g.metoda.lead)}</p>
+      </header>
+      <ol class="g-etapy g-etapy-3">
+        {
+          g.metoda.kroki.map((k, i) => (
+            <li>
+              <span class="g-etap-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Co zyskujesz dzięki tej kolejności -->
+  <section class="s g-zyski" id={g.zyski.id}>
+    <div class="s-w g-zyski-uklad" data-zakladki>
+      <div class="g-zyski-lewa">
+        <header class="g-glowka">
+          <h2>{t(g.zyski.tytul)}</h2>
+        </header>
+        <div class="g-zakladki" role="tablist" aria-label={g.zyski.tytul}>
+          {
+            g.zyski.elementy.map((e, i) => (
+              <button type="button" role="tab" id={`zysk-zakladka-${i}`} aria-controls={`zysk-${i}`} aria-selected={i === 0 ? 'true' : 'false'}>
+                {e.zakladka}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="g-zyski-okno">
+        <Petla klucz={g.zyski.film} />
+        <div class="g-zyski-panele">
+          {
+            g.zyski.elementy.map((e, i) => (
+              <div role="tabpanel" id={`zysk-${i}`} aria-labelledby={`zysk-zakladka-${i}`} tabindex="0">
+                <h3>{t(e.tytul)}</h3>
+                <p>{t(e.tekst)}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Technologia: tu po raz pierwszy widać urządzenia -->
+  <section class="s g-technologie" id={g.technologie.id}>
+    <div class="s-w">
+      <header class="g-glowka g-glowka-rzad">
+        <h2>{t(g.technologie.tytul)}</h2>
+        <p class="s-lead">{t(g.technologie.lead)}</p>
+      </header>
+      <ul class="g-obszary">
+        {
+          g.technologie.obszary.map((o) => (
+            <li>
+              <a class="g-obszar" href={a(o.href)}>
+                <figure>
+                  <Obraz klucz={o.obraz} alt="" sizes="(min-width: 62rem) 24vw, (min-width: 40rem) 48vw, 100vw" />
+                </figure>
+                <h3>{o.nazwa}</h3>
+                <p>{t(o.tekst)}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="g-technologie-stopka">
+        {g.technologie.stopka}
+        <a class="link" href={a(g.technologie.link.href)}>{g.technologie.link.tekst}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6. Efekt: to, co na rysunku jest zielone -->
+  <section class="s g-efekt">
+    <div class="s-w g-efekt-w">
+      <figure class="g-efekt-zdjecie">
+        <Obraz klucz={g.efekt.obraz} sizes="(min-width: 62rem) 40vw, 100vw" />
+      </figure>
+      <div class="g-efekt-tresc">
+        <h2>{t(g.efekt.tytul)}</h2>
+        <p class="s-lead">{t(g.efekt.lead)}</p>
+        <ul class="g-efekt-lista">
+          {
+            g.efekt.elementy.map((e) => (
+              <li>
+                <h3>{t(e.tytul)}</h3>
+                <p>{t(e.tekst)}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Kalkulator -->
+  <section class="s g-kalkulator" id={g.kalkulator.id}>
+    <div class="s-w">
+      <header class="g-glowka">
+        <p class="nadtytul">{g.kalkulator.nadtytul}</p>
+        <h2>{t(g.kalkulator.tytul)}</h2>
+      </header>
+      <Kalkulator w={W} />
+    </div>
+  </section>
+
+  <!-- 8. Realizacje -->
+  <section class="s ton-ciemny g-realizacje-s" id={g.realizacje.id}>
+    <div class="s-w">
+      <header class="g-glowka g-glowka-rzad">
+        <div>
+          <p class="nadtytul">{g.realizacje.nadtytul}</p>
+          <h2>{t(g.realizacje.tytul)}</h2>
+        </div>
+        <p class="s-lead">{t(g.realizacje.lead)}</p>
+      </header>
+      <ul class="g-realizacje">
+        {
+          g.realizacje.elementy.map((e) => {
+            const r = realizacja(e.id);
+            return (
+              <li>
+                <figure>
+                  {r.obraz && <Obraz klucz={r.obraz} sizes="(min-width: 62rem) 32vw, 100vw" />}
+                  {r.film && <PrzyciskFilmu klucz={r.film} o={r.nazwa} />}
+                </figure>
+                <p class="g-real-meta">{e.meta}</p>
+                <p class="g-real-liczba">{e.wartosc}</p>
+                <p class="g-real-opis">{t(e.opis)}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <a class="przycisk obrys" href={a(g.realizacje.link.href)}>{g.realizacje.link.tekst}</a>
+    </div>
+  </section>
+
+  <!-- 9. Dla kogo ma sens, a dla kogo nie -->
+  <section class="s g-pasuje">
+    <div class="s-w">
+      <div class="listy listy-2">
+        <div class="lista lista-tak">
+          <h2 class="lista-tytul">{g.pasuje.tak.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.tak.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+        <div class="lista lista-nie">
+          <h2 class="lista-tytul">{g.pasuje.nie.tytul}</h2>
+          <ul class="punkty">
+            {g.pasuje.nie.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="g-trzy">
+        <p class="g-trzy-wstep">{t(g.trzyLiczby.wstep)}</p>
+        <div class="g-trzy-tresc">
+          <ul class="g-trzy-lista">
+            {g.trzyLiczby.punkty.map((p) => <li>{t(p)}</li>)}
+          </ul>
+          <p class="g-trzy-stopka">{t(g.trzyLiczby.stopka)}</p>
+          <a class="przycisk glowny" href={a(g.trzyLiczby.przycisk.href)}>{g.trzyLiczby.przycisk.tekst}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Pięć kroków -->
+  <section class="s g-kroki" id={g.kroki.id}>
+    <div class="s-w">
+      <header class="g-glowka">
+        <h2>{t(g.kroki.tytul)}</h2>
+      </header>
+      <ol class="g-etapy g-etapy-5">
+        {
+          g.kroki.kroki.map((k, i) => (
+            <li>
+              <span class="g-etap-nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{t(k.tytul)}</h3>
+              <p>{t(k.tekst)}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="s-stopka">{t(g.kroki.stopka)}</p>
+    </div>
+  </section>
+
+  <!-- 11. Pytania -->
+  <Faq s={{ typ: 'faq', ...g.faq }} w={W} />
+
+  <!-- 12. Zamknięcie -->
+  <section class="s ton-ciemny g-final" id={g.finalCta.id}>
+    <div class="s-w">
+      <h2>{t(g.finalCta.tytul)}</h2>
+      <p>{t(g.finalCta.tekst)}</p>
+      <a class="przycisk glowny duzy" href={a(g.finalCta.przycisk.href)}>{g.finalCta.przycisk.tekst}</a>
+    </div>
+  </section>
+</Uklad>

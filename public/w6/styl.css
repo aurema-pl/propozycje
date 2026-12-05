@@ -1,0 +1,831 @@
+/* Propozycja 6 „Hala”.
+   Zasady tej wersji:
+   1. Kolor znaczy. Rudy = to dziś kosztuje (droga operatora, problemy). Zielony = to odzyskujesz (posadzka, efekty,
+      liczby z wdrożeń). Granat = urządzenia, struktura i wszystko, w co się klika.
+   2. Tytuły są lekkie i duże (DM Sans 340), liczby bardzo grube (900). Jeden krój, dwa bieguny grubości.
+   3. Wszystko wyrównane do lewej. Tytuł sekcji po lewej, treść po prawej.
+   4. Jedna odważna rzecz: rysunek hali na pierwszym ekranie. Poza nim nic się samo nie rusza. */
+
+.w6 {
+  --akcent: var(--granat-800);
+  --akcent-mocny: var(--granat-950);
+  --akcent-tlo: var(--granat-50);
+  --liczba: var(--zielen-700);
+  --waga-tytul: 340;
+  --h1: clamp(2.4rem, 1rem + 3.4vw, 4rem);
+  --h2: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  --h3: 1.25rem;
+  --szer: 80rem;
+  --r: 0.375rem;
+  --r-maly: 0.25rem;
+  --r-przycisk: 0.375rem;
+  --posadzka: #edf1f6;
+}
+/* Na granatowym tle przycisk i wyróżnienia są jasne */
+.w6 .ton-ciemny,
+.w6 .s-liczby,
+.w6 .s-cta,
+.w6 .stopka,
+.w6 .faq-bok {
+  --akcent: var(--biel-ciepla);
+  --na-akcencie: var(--granat-800);
+  --akcent-mocny: var(--biel);
+  --liczba: var(--zielen-200);
+}
+
+/* ---------- Typografia ---------- */
+:where(.w6) h1,
+:where(.w6) h2 {
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+:where(.w6) h3 {
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.w6 .nadtytul {
+  font-size: 1rem;
+  color: var(--tekst-2);
+}
+.w6 .s-lead,
+.w6 .wstep-lead {
+  max-width: 38rem;
+}
+
+/* ---------- Odnośniki i przyciski ---------- */
+.w6 .link {
+  color: var(--tekst);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+}
+.w6 .link::after {
+  content: none;
+}
+.w6 .link:hover {
+  text-decoration-thickness: 0.14em;
+}
+.w6 .przycisk.obrys {
+  border-color: currentColor;
+}
+.w6 .film-ikona {
+  background: var(--granat-800);
+}
+.w6 .okruszki li::after {
+  content: '/';
+  color: var(--granat-200);
+}
+.w6 .menu-lista a:hover,
+.w6 .menu-lista .aktywny > a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+/* W tej wersji sekcje nie wjeżdżają przy przewijaniu */
+.w6.js [data-pokaz] {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+/* ---------- Pierwszy ekran ---------- */
+.g-hero {
+  padding-block: clamp(1.5rem, 3vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+  overflow: hidden;
+}
+.g-hero-w {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  max-width: calc(var(--szer) + 2 * var(--margines));
+  margin-inline: auto;
+  padding-inline: var(--margines);
+}
+.g-hero-tresc {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+.g-haslo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+.g-haslo::before {
+  content: '';
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--rudy-500);
+}
+.g-lead {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  color: var(--tekst-2);
+}
+.g-hero-tresc .przyciski {
+  margin-top: 0.5rem;
+}
+@media (min-width: 62rem) {
+  .g-hero-w {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    gap: 2rem;
+  }
+}
+.g-logotypy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--linia);
+}
+.g-logotypy img {
+  width: auto;
+  max-width: 7.5rem;
+  height: 1.9rem;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+
+/* ---------- Rysunek hali ---------- */
+.hala {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.hala-rys {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.hala-sciana {
+  fill: rgb(255 255 255 / 0.65);
+  stroke: var(--granat-200);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.hala-poziom {
+  stroke: var(--granat-200);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.hala-posadzka {
+  fill: var(--posadzka);
+  stroke: var(--granat-500);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.hala-siatka {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.hala-regal polygon {
+  stroke: var(--granat-800);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.hala-regal .b-gora {
+  fill: #fff;
+}
+.hala-regal .b-lewa {
+  fill: var(--granat-50);
+}
+.hala-regal .b-prawa {
+  fill: var(--granat-200);
+}
+.hala-regal .b-kreska {
+  stroke: var(--granat-500);
+  stroke-width: 0.8;
+}
+.hala-warstwa polygon {
+  stroke: var(--granat-500);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.hala-warstwa .b-lewa {
+  fill: var(--granat-800);
+}
+.hala-warstwa .b-prawa {
+  fill: var(--granat-950);
+}
+.hala-warstwa .b-gora {
+  fill: var(--granat-500);
+}
+.hala-okno {
+  fill: var(--biel-ciepla);
+}
+.hala-wolne {
+  fill: color-mix(in srgb, var(--zielen-200) 72%, transparent);
+  stroke: var(--zielen-500);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 6;
+  stroke-linejoin: round;
+}
+.hala-droga {
+  fill: none;
+  stroke: var(--rudy-500);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.hala-operator {
+  fill: var(--rudy-500);
+  stroke: var(--biel-ciepla);
+  stroke-width: 2.5;
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+}
+
+/* Dwa widoki tej samej hali */
+.hala-regal,
+.hala-wolne,
+.hala-warstwa,
+.hala-okno,
+.hala-droga,
+.hala-operator {
+  transition: opacity 0.3s ease;
+}
+.hala[data-stan='przed'] :is(.hala-wolne, .hala-warstwa, .hala-okno, .hala-droga-po, .hala-operator-po),
+.hala[data-stan='po'] :is(.hala-regal, .hala-droga-przed, .hala-operator-przed) {
+  opacity: 0;
+}
+/* Przed -> po: regały znikają rząd po rzędzie, wieże rosną pojemnik po pojemniku, na końcu krótka droga */
+.hala[data-stan='po'] .hala-regal {
+  transition-delay: calc(var(--i) * 80ms);
+}
+.hala[data-stan='po'] .hala-wolne {
+  transition: opacity 0.7s ease 0.4s;
+}
+.hala[data-stan='po'] .hala-warstwa {
+  transition: opacity 0.22s ease calc(0.45s + var(--l) * 55ms);
+}
+.hala[data-stan='po'] .hala-okno {
+  transition-delay: 1.25s;
+}
+.hala[data-stan='po'] .hala-operator-po {
+  transition-delay: 1.35s;
+}
+.hala[data-stan='po'] .hala-droga-po {
+  animation: hala-rysuj 0.8s ease-in-out 1.6s both;
+}
+.hala[data-stan='po'] .hala-operator-po {
+  animation: hala-idz 0.8s ease-in-out 1.6s both;
+}
+/* Po -> przed: regały wracają, operator idzie całą drogę */
+.hala[data-stan='przed'] .hala-regal {
+  transition-delay: calc(var(--i) * 60ms);
+}
+.hala[data-stan='przed'] .hala-droga-przed {
+  animation: hala-rysuj 3.6s cubic-bezier(0.45, 0, 0.55, 1) 0.6s both;
+}
+.hala[data-stan='przed'] .hala-operator-przed {
+  animation: hala-idz 3.6s cubic-bezier(0.45, 0, 0.55, 1) 0.6s both;
+}
+@keyframes hala-rysuj {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes hala-idz {
+  from {
+    offset-distance: 0%;
+  }
+}
+
+.hala-podpis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  font-size: var(--maly);
+  color: var(--tekst-2);
+}
+.hala-przelacznik {
+  display: none;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1.5px solid var(--granat-800);
+  border-radius: var(--r-przycisk);
+}
+.js .hala-przelacznik {
+  display: inline-flex;
+}
+.hala-przelacznik button {
+  min-width: 4.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: calc(var(--r-przycisk) - 2px);
+  background: none;
+  color: var(--granat-800);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.hala-przelacznik button[aria-pressed='true'] {
+  background: var(--granat-800);
+  color: var(--biel-ciepla);
+}
+.hala-opis {
+  flex: 1 1 15rem;
+}
+.hala[data-stan='przed'] .hala-opis-po,
+.hala[data-stan='po'] .hala-opis-przed {
+  display: none;
+}
+.hala-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+.hala-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hala-legenda li::before {
+  content: '';
+  flex: none;
+}
+.hala-legenda-droga::before {
+  width: 1.5rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rudy-500);
+}
+.hala-legenda-wolne::before,
+.g-efekt-lista li::before {
+  width: 0.9rem;
+  height: 0.9rem;
+  background: var(--zielen-200);
+  outline: 1.5px dashed var(--zielen-500);
+  outline-offset: -1px;
+}
+
+/* ---------- Wspólny układ sekcji strony głównej ---------- */
+.g-glowka {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+@media (min-width: 62rem) {
+  .g-dwa > .s-w {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2rem 4rem;
+    align-items: start;
+  }
+  .g-dwa .g-glowka {
+    position: sticky;
+    top: calc(var(--naglowek-wys) + 2rem);
+    margin-bottom: 0;
+  }
+  .g-dwa .g-glowka h2 {
+    font-size: clamp(1.75rem, 1.1rem + 1.6vw, 2.5rem);
+  }
+  /* Tytuł po lewej, wprowadzenie po prawej, na jednej linii bazowej */
+  .g-glowka-rzad {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem 4rem;
+    align-items: end;
+    max-width: none;
+  }
+}
+
+/* ---------- 2. Problemy ---------- */
+.g-problemy-lista {
+  display: grid;
+  gap: 2.5rem 3rem;
+}
+.g-problemy-lista li {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+/* Znacznik problemu to kawałek rudej drogi z rysunku */
+.g-problemy-lista li::before {
+  content: '';
+  width: 2.5rem;
+  height: 3px;
+  margin-bottom: 0.5rem;
+  border-radius: 2px;
+  background: var(--rudy-500);
+}
+.g-problemy-lista h3 {
+  font-size: 1.5rem;
+}
+.g-problemy-lista p {
+  color: var(--tekst-2);
+}
+@media (min-width: 40rem) {
+  .g-problemy-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 3 i 10. Etapy: stacje na jednej linii ---------- */
+.g-metoda-glowka {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+.g-metoda-glowka h2 {
+  font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5rem);
+  line-height: 1;
+}
+@media (min-width: 62rem) {
+  .g-metoda-glowka {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4rem;
+    align-items: end;
+  }
+}
+.g-etapy {
+  display: grid;
+  gap: 2.75rem 0;
+}
+.g-etapy li {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 2rem 2rem 0 0;
+  border-top: 1.5px solid var(--tekst);
+}
+.g-etap-nr {
+  position: absolute;
+  top: -1.1rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1.5px solid var(--tekst);
+  border-radius: 50%;
+  background: var(--tlo);
+  font-weight: 700;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.g-etapy p {
+  color: var(--tekst-2);
+}
+@media (min-width: 40rem) {
+  .g-etapy-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 62rem) {
+  .g-etapy-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .g-etapy-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .g-etapy-5 li {
+    padding-right: 1.25rem;
+  }
+}
+
+/* ---------- 4. Zyski ---------- */
+.g-zyski-uklad {
+  display: grid;
+  gap: 2rem;
+}
+.g-zyski .g-glowka {
+  margin-bottom: 2rem;
+}
+.g-zakladki {
+  display: grid;
+  border-bottom: 1px solid var(--linia);
+}
+.g-zakladki button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0.9rem 0;
+  border: 0;
+  border-top: 1px solid var(--linia);
+  background: none;
+  color: var(--tekst-2);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  text-align: left;
+}
+.g-zakladki button:hover {
+  color: var(--tekst);
+}
+.g-zakladki button[aria-selected='true'] {
+  color: var(--tekst);
+  font-weight: 600;
+}
+.g-zakladki button::after {
+  content: '';
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid var(--granat-200);
+  border-radius: 50%;
+}
+.g-zakladki button[aria-selected='true']::after {
+  border-color: var(--granat-800);
+  background: var(--granat-800);
+}
+.g-zyski-okno video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r);
+  object-fit: cover;
+  background: var(--granat-50);
+}
+.g-zyski-panele {
+  margin-top: 1.5rem;
+}
+.g-zyski-panele [role='tabpanel'] {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 38rem;
+}
+.g-zyski-panele [role='tabpanel'] + [role='tabpanel'] {
+  margin-top: 1.5rem;
+}
+.g-zyski-panele h3 {
+  font-size: 1.5rem;
+}
+.g-zyski-panele p {
+  color: var(--tekst-2);
+}
+@media (min-width: 62rem) {
+  .g-zyski-uklad {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+/* ---------- 5. Technologia ---------- */
+.g-technologie,
+.g-kalkulator {
+  --tlo: var(--posadzka);
+}
+.g-obszary {
+  display: grid;
+  gap: 2.5rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.g-obszar {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  text-decoration: none;
+}
+.g-obszar figure {
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+  border-radius: var(--r);
+  background: var(--granat-50);
+}
+.g-obszar img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+@media (min-width: 40rem) {
+  .g-obszar img {
+    aspect-ratio: 4 / 5;
+  }
+}
+.g-obszar h3 {
+  font-size: 1.5rem;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.22em;
+}
+.g-obszar:hover h3 {
+  text-decoration-thickness: 0.14em;
+}
+.g-obszar p {
+  color: var(--tekst-2);
+}
+.g-technologie-stopka {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  font-size: 1.125rem;
+}
+
+/* ---------- 6. Efekt ---------- */
+.g-efekt-w {
+  display: grid;
+  gap: 2.5rem;
+}
+.g-efekt-zdjecie img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--r);
+  object-fit: cover;
+}
+.g-efekt-tresc {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+.g-efekt-lista {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--linia);
+}
+/* Znacznik efektu to zielone pole z rysunku */
+.g-efekt-lista li {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.9rem;
+}
+.g-efekt-lista li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+}
+.g-efekt-lista p {
+  color: var(--tekst-2);
+}
+@media (min-width: 62rem) {
+  .g-efekt-w {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: center;
+  }
+}
+
+/* ---------- 7. Kalkulator ---------- */
+.w6 .kalk-wynik[data-poziom] {
+  background: var(--zielen-50);
+  box-shadow: inset 0 0 0 1.5px var(--zielen-200);
+}
+.w6 .kalk-tytul,
+.w6 .kalk-wynik-tytul {
+  font-weight: 600;
+}
+
+/* ---------- 8. Realizacje ---------- */
+.g-realizacje {
+  display: grid;
+  gap: 2.75rem 2rem;
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+.g-realizacje li {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.g-realizacje figure {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  border-radius: var(--r);
+}
+.g-realizacje img {
+  width: 100%;
+}
+.g-real-meta {
+  font-size: var(--maly);
+  color: var(--tekst-2);
+}
+.g-real-liczba {
+  font-weight: 900;
+  font-size: clamp(1.9rem, 1.3rem + 1.7vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--liczba);
+}
+.g-real-opis {
+  color: var(--tekst-2);
+}
+@media (min-width: 62rem) {
+  .g-realizacje {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 9. Dla kogo ---------- */
+.w6 .lista-tytul {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+.g-pasuje .lista-tak {
+  background: var(--zielen-50);
+}
+.g-pasuje .lista-nie {
+  background: var(--granat-50);
+}
+.g-trzy {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.g-trzy-wstep {
+  max-width: 14ch;
+  font-size: clamp(1.75rem, 1.1rem + 1.6vw, 2.5rem);
+  font-weight: 340;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.g-trzy-tresc {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+.g-trzy-lista {
+  display: grid;
+  width: 100%;
+  border-bottom: 1px solid var(--linia);
+}
+.g-trzy-lista li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--linia);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.g-trzy-stopka {
+  max-width: 38rem;
+  color: var(--tekst-2);
+}
+@media (min-width: 62rem) {
+  .g-trzy {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+/* ---------- 12. Zamknięcie ---------- */
+.g-final > .s-w {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+.g-final h2 {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5rem);
+  line-height: 1;
+}
+.g-final p {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  color: var(--tekst-2);
+}
+.g-final .przycisk {
+  margin-top: 0.75rem;
+}
+
+/* ---------- Podstrony: te same zasady na wspólnych sekcjach ---------- */
+.w6 .s-cta {
+  --tlo: var(--granat-800);
+  --tekst: var(--biel-ciepla);
+  --tekst-2: var(--granat-200);
+  text-align: left;
+}
+.w6 .s-cta > .s-w {
+  justify-items: start;
+}
+.w6 .cta-tytul {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5rem);
+  line-height: 1;
+}
+.w6 .cta-tekst {
+  font-weight: 400;
+  color: var(--tekst-2);
+}
+.w6 .s-cta .przycisk.glowny {
+  background: var(--biel-ciepla);
+  color: var(--granat-800);
+}
+.w6 .s-cta .przycisk.glowny:hover {
+  background: var(--biel);
+}
+
+@media (min-width: 62rem) {
+  .g-efekt-zdjecie img {
+    aspect-ratio: 4 / 5;
+  }
+}

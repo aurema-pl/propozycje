@@ -1,0 +1,36 @@
+---
+// Propozycja 6 „Hala”: układ strony (głowa, nagłówek, stopka).
+import Glowa from '../../wspolne/Glowa.astro';
+import Naglowek from '../../wspolne/Naglowek.astro';
+import PasekPropozycji from '../../wspolne/PasekPropozycji.astro';
+import Stopka from '../../wspolne/Stopka.astro';
+import { plik } from '../../wspolne/narzedzia.ts';
+import type { Link } from '../../tresc/typy.ts';
+
+interface Props {
+  tytul: string;
+  opis: string;
+  slug?: string;
+  okruszki?: Link[];
+  pytania?: { pytanie: string; odpowiedz: string }[];
+  wczytaj?: string;
+}
+const { tytul, opis, slug = '', okruszki, pytania, wczytaj } = Astro.props;
+const W = 6;
+---
+<!doctype html>
+<html lang="pl" class="w6">
+  <head>
+    <Glowa w={W} tytul={tytul} opis={opis} slug={slug} okruszki={okruszki} pytania={pytania} wczytaj={wczytaj} />
+  </head>
+  <body>
+    <Naglowek w={W} slug={slug} />
+    <main id="tresc">
+      <slot />
+    </main>
+    <Stopka w={W} />
+    <PasekPropozycji w={W} slug={slug} />
+    <script src={plik('wspolne/wspolne.js')} defer></script>
+    <script src={plik('w6/hala.js')} defer></script>
+  </body>
+</html>

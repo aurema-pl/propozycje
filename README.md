@@ -1,6 +1,6 @@
-# Aurema: pięć propozycji wyglądu strony
+# Aurema: propozycje wyglądu strony
 
-Podgląd pięciu wersji serwisu aurema.pl. Każda zawiera tę samą treść (wszystkie 14 stron obecnego serwisu), różni się sposobem pokazania.
+Podgląd sześciu wersji serwisu aurema.pl. Każda zawiera tę samą treść (wszystkie 14 stron obecnego serwisu), różni się sposobem pokazania.
 
 Adres podglądu: https://aurema-pl.github.io/propozycje/
 
@@ -11,6 +11,7 @@ Adres podglądu: https://aurema-pl.github.io/propozycje/
 | 3 | Przepływ | w marce: jedna linia przez całą stronę, słońce jedzie przy przewijaniu |
 | 4 | Nocna zmiana | odważna: ciemna, film w tle |
 | 5 | Plakat | odważna: szeryfowe tytuły, duże płaszczyzny koloru |
+| 6 | Hala | odważna: rysunek hali przed i po automatyzacji, kolor niesie znaczenie |
 
 To jest podgląd do wyboru kierunku, nie strona produkcyjna. Strony mają `noindex`, formularze niczego nie wysyłają. Właściwa strona: repozytorium `aurema-pl.github.io`.
 

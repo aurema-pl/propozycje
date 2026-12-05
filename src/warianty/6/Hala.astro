@@ -1,0 +1,152 @@
+---
+// Rysunek hali w rzucie ukośnym: ta sama hala przed automatyzacją (niskie regały na całej posadzce, długa droga
+// operatora) i po niej (dwie wysokie wieże z pojemnikami, krótka droga, odzyskana posadzka).
+// Wszystko liczy się tutaj z wymiarów w metrach; wygląd i ruch nadaje public/w6/styl.css, przełączanie public/w6/hala.js.
+import { przedPo } from '../../tresc/glowna.ts';
+
+// --- Rzut: metr hali -> punkt na rysunku ---
+const S = 20; // jednostek rysunku na metr
+const COS = 0.8660254;
+const DL = 24; // długość hali (oś X)
+const SZ = 18; // szerokość hali (oś Y)
+const WYS = 9; // wysokość hali (oś Z)
+const MARG = 6;
+const OX = SZ * COS * S + MARG;
+const OY = WYS * S + MARG;
+const SZER_RYS = Math.ceil(OX + DL * COS * S + MARG);
+const WYS_RYS = Math.ceil(OY + (DL + SZ) * 0.5 * S + MARG);
+
+type P3 = [number, number, number?];
+const p = ([x, y, z = 0]: P3) => [+(OX + (x - y) * COS * S).toFixed(1), +(OY + (x + y) * 0.5 * S - z * S).toFixed(1)];
+const pkt = (...l: P3[]) => l.map((q) => p(q).join(',')).join(' ');
+const droga = (l: [number, number][]) => l.map((q, i) => (i ? 'L' : 'M') + p([q[0], q[1], 0]).join(' ')).join(' ');
+const bryla = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number) => ({
+  gora: pkt([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]),
+  lewa: pkt([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]),
+  prawa: pkt([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]),
+});
+const odcinek = (a: P3, b: P3) => {
+  const [x1, y1] = p(a);
+  const [x2, y2] = p(b);
+  return { x1, y1, x2, y2 };
+};
+
+// --- Hala ---
+const posadzka = pkt([0, 0], [DL, 0], [DL, SZ], [0, SZ]);
+const scianaTyl = pkt([0, 0, 0], [DL, 0, 0], [DL, 0, WYS], [0, 0, WYS]);
+const scianaBok = pkt([0, 0, 0], [0, SZ, 0], [0, SZ, WYS], [0, 0, WYS]);
+const siatka = [
+  ...[6, 12, 18].map((x) => odcinek([x, 0], [x, SZ])),
+  ...[6, 12].map((y) => odcinek([0, y], [DL, y])),
+];
+const poziomy = [3, 6].flatMap((z) => [odcinek([0, 0, z], [DL, 0, z]), odcinek([0, 0, z], [0, SZ, z])]);
+
+// --- Przed: cztery rzędy regałów i droga operatora wzdłuż każdego z nich ---
+const REGAL = { x0: 3.5, x1: 19.5, gl: 1.2, wys: 2, pierwszy: 1.5, co: 4.2 };
+const regaly = [0, 1, 2, 3].map((i) => {
+  const y0 = REGAL.pierwszy + i * REGAL.co;
+  const y1 = y0 + REGAL.gl;
+  const przesla = [];
+  for (let x = REGAL.x0 + 2; x < REGAL.x1 - 0.1; x += 2) przesla.push(odcinek([x, y1, 0], [x, y1, REGAL.wys]));
+  return {
+    ...bryla(REGAL.x0, y0, REGAL.x1, y1, 0, REGAL.wys),
+    przesla,
+    polka: odcinek([REGAL.x0, y1, REGAL.wys / 2], [REGAL.x1, y1, REGAL.wys / 2]),
+    front: y1,
+  };
+});
+const [r1, r2, r3, r4] = regaly.map((r) => r.front + 0.55);
+const drogaPrzed = droga([
+  [22.6, r4],
+  [1.2, r4],
+  [1.2, r3],
+  [21.2, r3],
+  [21.2, r2],
+  [1.2, r2],
+  [1.2, r1],
+  [21.2, r1],
+  [22.6, r1],
+  [22.6, r4],
+]);
+
+// --- Po: dwie wieże z pojemników, krótka droga między oknami pobrania, reszta posadzki wolna ---
+const WIEZA = { y0: 1.8, y1: 4.8, wys: 7.8, warstwa: 0.6 };
+const wieze = [3.5, 7.9].map((x0) => {
+  const x1 = x0 + 3.2;
+  const ile = Math.round(WIEZA.wys / WIEZA.warstwa);
+  return {
+    warstwy: Array.from({ length: ile }, (_, l) => bryla(x0, WIEZA.y0, x1, WIEZA.y1, l * WIEZA.warstwa, (l + 1) * WIEZA.warstwa)),
+    okno: pkt([x0 + 0.7, WIEZA.y1, 0.9], [x1 - 0.7, WIEZA.y1, 0.9], [x1 - 0.7, WIEZA.y1, 1.75], [x0 + 0.7, WIEZA.y1, 1.75]),
+  };
+});
+const drogaPo = droga([
+  [5.1, 5.6],
+  [5.1, 6.7],
+  [9.5, 6.7],
+  [9.5, 5.6],
+]);
+const wolne = pkt([13.5, 1.5], [22.5, 1.5], [22.5, 16.5], [1.5, 16.5], [1.5, 9], [13.5, 9]);
+---
+<figure class="hala" data-hala data-stan="po">
+  <svg class="hala-rys" viewBox={`0 0 ${SZER_RYS} ${WYS_RYS}`} role="img" aria-label={`${przedPo.opisPrzed}. ${przedPo.opisPo}.`}>
+    <polygon class="hala-sciana" points={scianaBok} />
+    <polygon class="hala-sciana" points={scianaTyl} />
+    {poziomy.map((l) => <line class="hala-poziom" {...l} />)}
+    <polygon class="hala-posadzka" points={posadzka} />
+    {siatka.map((l) => <line class="hala-siatka" {...l} />)}
+
+    <polygon class="hala-wolne" points={wolne} />
+
+    <path class="hala-droga hala-droga-przed" d={drogaPrzed} pathLength="1" />
+    <g class="hala-regaly">
+      {
+        regaly.map((r, i) => (
+          <g class="hala-regal" style={`--i:${i}`}>
+            <polygon class="b-prawa" points={r.prawa} />
+            <polygon class="b-lewa" points={r.lewa} />
+            <polygon class="b-gora" points={r.gora} />
+            {r.przesla.map((l) => <line class="b-kreska" {...l} />)}
+            <line class="b-kreska" {...r.polka} />
+          </g>
+        ))
+      }
+    </g>
+
+    <g class="hala-wieze">
+      {
+        wieze.map((w) => (
+          <g class="hala-wieza">
+            {w.warstwy.map((b, l) => (
+              <g class="hala-warstwa" style={`--l:${l}`}>
+                <polygon class="b-prawa" points={b.prawa} />
+                <polygon class="b-lewa" points={b.lewa} />
+                {l === w.warstwy.length - 1 && <polygon class="b-gora" points={b.gora} />}
+              </g>
+            ))}
+            <polygon class="hala-okno" points={w.okno} />
+          </g>
+        ))
+      }
+    </g>
+    <path class="hala-droga hala-droga-po" d={drogaPo} pathLength="1" />
+
+    <circle class="hala-operator hala-operator-przed" r="7" style={`offset-path: path('${drogaPrzed}')`} />
+    <circle class="hala-operator hala-operator-po" r="7" style={`offset-path: path('${drogaPo}')`} />
+  </svg>
+  <figcaption class="hala-podpis">
+    <div class="hala-przelacznik" role="group" aria-label="Widok hali">
+      <button type="button" data-hala-stan="przed" aria-pressed="false">{przedPo.etykiety[0]}</button>
+      <button type="button" data-hala-stan="po" aria-pressed="true">{przedPo.etykiety[1]}</button>
+    </div>
+    <p class="hala-opis hala-opis-przed">{przedPo.opisPrzed}</p>
+    <p class="hala-opis hala-opis-po">{przedPo.opisPo}</p>
+    <ul class="hala-legenda">
+      <li class="hala-legenda-droga">droga operatora</li>
+      <li class="hala-legenda-wolne">odzyskana posadzka</li>
+    </ul>
+  </figcaption>
+  <script is:inline>
+    // Zanim przeglądarka cokolwiek narysuje: start od widoku „Przed” (chyba że użytkownik ograniczył ruch).
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.dataset.stan = 'przed';
+  </script>
+</figure>
